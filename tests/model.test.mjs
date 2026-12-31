@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -111,3 +111,13 @@ test('隣の和音は鏡に映した形',()=>{let n=0;for(const t of ALL){const 
     assert.deepEqual(a.map(p=>(2*f.axis-p+24)%12).sort(),[...b].sort());assert.equal(t[1]+z.t[1],1); // 軸で折り返すと重なり、長短が入れ替わる
     const d=Math.abs(f.to-f.from);assert.ok(Math.min(d,12-d)<=2)}}assert.equal(n,72);
   assert.equal(M.flipOf([0,4,7],[0,4,8]),null);assert.equal(M.flipOf([0,4,7],[5,9,0]),null);assert.equal(M.flipOf([0,4,7],[0,4,7]),null)}); // 増三和音、2音動く和音、同じ和音は対象外
+test('すべての和音が選べて、行き先がある',()=>{const seen=new Set();assert.equal(M.KIND.length,11);
+  for(let r=0;r<12;r++)for(const [n,,k] of M.KIND){const v=M.build(r,k),name=M.label(v);seen.add(name);
+    assert.deepEqual(M.chord(v),{r,k});assert.ok(v[0]>=50&&v.at(-1)<=72,name);assert.ok(name.endsWith(n));
+    assert.equal(M.ahead(v,-1).length,0);
+    for(let key=0;key<12;key++){const A=M.ahead(v,key);assert.ok(A.length>=1&&A.length<=3,name+key);
+      for(const z of A){const [a,b]=M.course(v,z.a);assert.ok(v.includes(a)&&a%12===z.a[0]&&b%12===z.a[1]);assert.ok(b>=M.VLO&&a!==b&&Math.abs(b-a)<=11,name+key);assert.ok(M.tri(z.t).includes(z.a[1]))}
+      const g=M.goals(v,key).to;if(g.length)assert.deepEqual(A.map(z=>z.t),g.map(z=>z.t))}}
+  assert.equal(seen.size,132);
+  const to=(r,k,key=0)=>M.ahead(M.build(r,k),key).map(z=>z.t.join());
+  assert.deepEqual(to(11,'0,3,6'),['0,0']);assert.deepEqual(to(7,'0,4,7,10'),['0,0','9,1']);assert.deepEqual(to(2,'0,5,7'),['2,1']);assert.deepEqual(to(5,'0,3,7'),['10,0'])}); // Bdim→C、G7→C・Am、Dsus4→Dm、Fm→B♭
