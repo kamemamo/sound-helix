@@ -144,7 +144,7 @@
 - 進行の音は専用の音量（`bus`）を通し、`stopP()` でタイマーと一緒に止める。
 - 音名は `spell()` が和音の度数に合わせて黒鍵の♯と♭を選ぶ（CaugはG♯、CmはE♭）。白鍵はE♯やC♭と書かない。名前の付かない和音、半音、三全音は固定の表 `NN` のまま。
 - `window.claude?.hot` は claude.ai のアーティファクトで状態を引き継ぐための仕組み。ほかの環境では無視される。
-- 公開版（現在は本人だけが閲覧可）: https://claude.ai/artifact/Fc3ikP6UauBXJQSFxqGyTG
+- 公開版: https://kamemamo.github.io/sound-helix/ （GitHub Pages。`main` へのプッシュで自動で変わる）。claude.ai 版は本人だけが閲覧でき、別に更新する。
 
 ## 5. 確認の状況
 - 済: Chromeで幅1280・720・375pxの表示、横スクロールなし、スクリプトエラーなし、計算値。
