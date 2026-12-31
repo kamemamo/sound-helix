@@ -50,3 +50,7 @@ test('三和音の置き方',()=>{assert.deepEqual(M.voice([9,1],[60,64,67]),[60
 test('網の上のまとまり',()=>{const sp=(pc,near=[.5,.29])=>{const a=M.place(pc,GRID,near);let n=0;a.forEach((q,i)=>a.slice(i+1).forEach(b=>{if(M.gap(q,b)<1.01)n++}));return n};
   for(const t of ALL)assert.equal(sp(M.tri(t)),3,`${t} が三角形にならない`);
   assert.equal(sp([0,4,8]),2);assert.equal(sp([0,3,6,9]),3);assert.equal(sp([11,2,5,7]),4)}); // 直線、直線、三角形＋1音
+test('押した三角形がそのまま光る',()=>{let n=0;for(const half of [2.5,4.4,5.9]){const G=M.lattice(half),f=(x,y)=>G.find(q=>q.x===x&&q.y===y);
+  for(const q of G)for(const c of [[q,f(q.x+1,q.y),f(q.x,q.y+1)],[f(q.x+1,q.y),f(q.x,q.y+1),f(q.x+1,q.y+1)]]){if(!c.every(Boolean))continue;n++;
+    const at=[c.reduce((s,b)=>s+b.x+b.y/2,0)/3,c.reduce((s,b)=>s+b.y*.866,0)/3],key=a=>a.map(b=>b.x+','+b.y).sort().join(' ');
+    assert.equal(key(M.place(c.map(b=>b.p),G,at)),key(c))}}assert.ok(n>100)});

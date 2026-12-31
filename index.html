@@ -150,7 +150,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 .net{background:var(--felt)}
 .net a{color:var(--mint)}
 #tn .tri{fill:transparent;cursor:pointer}#tn .tri:hover{fill:#fff3df1f}
-#tn .up{pointer-events:none}
+#tn text{pointer-events:none}
 #tnt{min-height:3.4em}
 #tnb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px}
 #tnb button small{margin-left:8px;font-size:13px;color:var(--soft)}
@@ -543,21 +543,22 @@ function goP(){try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
 $('pp').onclick=()=>{if(timers.length){stopP();prog()}else goP()};
 
 /* ---- トネッツ ---- */
+let aim=null; /* 三角形を直接押したときの、その中心。押した場所を光らせるために使う */
 let net={k:null,a:[],was:null}; /* k は音名の組、a は光らせる場所、was は直前の {pc, a, n} */
 function tonnetz(){
   const el=$('tn'),w=el.clientWidth;if(!w)return;
   const s=Math.max(58,Math.min(96,w/8)),R=s*.25,top=R+6,h=4*.866*s+2*top,X=q=>w/2+(NX(q)-.75)*s,Y=q=>top+(2-q.y)*.866*s;
   el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const G=lattice((w/2-R-2)/s),find=(x,y)=>G.find(q=>q.x===x&&q.y===y),pc=[...new Set(S.v.map(m=>m%12))],k=[...pc].sort((a,b)=>a-b).join(),mid=a=>a.length?[a.reduce((t,q)=>t+NX(q),0)/a.length,a.reduce((t,q)=>t+NY(q),0)/a.length]:[.5,.29];
-  if(k!==net.k){net={k,pc,n:chord(S.v)?label(S.v):pc.map(p=>SP[p]).join('・'),a:place(pc,G,mid(net.a)),was:net.k?{pc:net.pc,a:net.a,n:net.n}:null}}
-  else net.a=place(pc,G,mid(net.a)); /* 幅が変わったときも、枠の中で光らせ直す */
+  const G=lattice((w/2-R-2)/s),find=(x,y)=>G.find(q=>q.x===x&&q.y===y),pc=[...new Set(S.v.map(m=>m%12))],k=[...pc].sort((a,b)=>a-b).join(),mid=a=>a.length?[a.reduce((t,q)=>t+NX(q),0)/a.length,a.reduce((t,q)=>t+NY(q),0)/a.length]:[.5,.29],near=aim||mid(net.a);aim=null;
+  if(k!==net.k){net={k,pc,n:chord(S.v)?label(S.v):pc.map(p=>SP[p]).join('・'),a:place(pc,G,near),was:net.k?{pc:net.pc,a:net.a,n:net.n}:null}}
+  else net.a=place(pc,G,near); /* 同じ和音の別の三角形を押したときと、幅が変わったとき */
   const on=q=>net.a.some(b=>b.x===q.x&&b.y===q.y),old=net.was?net.was.pc:[],C=(...a)=>a.map(q=>X(q).toFixed(1)+' '+Y(q).toFixed(1)).join('L');let o='',f='',t='';
   for(const q of G)for(const [dx,dy] of [[1,0],[0,1],[1,-1]]){const b=find(q.x+dx,q.y+dy);if(!b)continue;const l=on(q)&&on(b);(l?f+=`<path d="M${C(q,b)}" stroke="#fff3df" stroke-width="5"/>`:o+=`<path d="M${C(q,b)}" stroke="#e8a077" stroke-width="1.2" opacity=".6"/>`)}
   for(const q of G)for(const u of [0,1]){const c=u?[find(q.x+1,q.y),find(q.x,q.y+1),find(q.x+1,q.y+1)]:[q,find(q.x+1,q.y),find(q.x,q.y+1)];if(!c.every(Boolean))continue;
     const z=u?[c[1].p,1]:[q.p,0],l=c.every(on),cx=c.reduce((n,b)=>n+X(b),0)/3,cy=c.reduce((n,b)=>n+Y(b),0)/3;
     if(l)f+=`<path d="M${C(...c)}Z" fill="#fff3df" fill-opacity=".28"/>`;
-    t+=`<path class="tri" data-t="${z}" d="M${C(...c)}Z"/><text class="up" x="${cx}" y="${cy+5+(u?-1:1)*s*.03}" text-anchor="middle" font-size="13" ${l?'font-weight="700" fill="#fff3df"':'fill="#f0c9b4"'}>${tnm(z)}</text>`}
-  const N=G.map(q=>{const l=on(q),c=l&&old.includes(q.p);return`<g class="up" transform="translate(${X(q).toFixed(1)} ${Y(q).toFixed(1)})">${c?`<circle r="${R+4}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}<circle r="${R}" fill="${l?'#fff3df':'#3a0813'}" stroke="#e8a077" stroke-width="${l?0:1.2}"/><text y="5" text-anchor="middle" font-size="${s<70?14:16}" ${l?'font-weight="700" fill="#3a0813"':'fill="#fff3df"'}>${(l?SP:NN)[q.p]}</text></g>`}).join('');
+    t+=`<path class="tri" data-t="${z}" data-c="${mid(c)}" d="M${C(...c)}Z"/><text class="up" x="${cx}" y="${cy+5+(u?-1:1)*s*.03}" text-anchor="middle" font-size="13" ${l?'font-weight="700" fill="#fff3df"':'fill="#f0c9b4"'}>${tnm(z)}</text>`}
+  const N=G.map(q=>{const l=on(q),c=l&&old.includes(q.p);return`<g transform="translate(${X(q).toFixed(1)} ${Y(q).toFixed(1)})">${c?`<circle r="${R+4}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}<circle r="${R}" fill="${l?'#fff3df':'#3a0813'}" stroke="#e8a077" stroke-width="${l?0:1.2}"/><text y="5" text-anchor="middle" font-size="${s<70?14:16}" ${l?'font-weight="700" fill="#3a0813"':'fill="#fff3df"'}>${(l?SP:NN)[q.p]}</text></g>`}).join('');
   el.innerHTML=o+f+t+N;
   const T=triad(S.v),nn=a=>a.map(p=>SP[p]).join('・'),keep=pc.filter(p=>old.includes(p)),name=pc.length?label(S.v):'';let m='';
   if(!pc.length)m='音を置くと、網の上で光ります。';
@@ -571,7 +572,7 @@ function tonnetz(){
   $('tnt').textContent=m;el.setAttribute('aria-label','トネッツ。'+m);
   $('tnb').innerHTML=T?'<span>1音だけ動かす</span>'+moves(T).map(z=>{const n=spell(tri(z.t));return`<button data-t="${z.t}">${tnm(z.t)}<small>${SP[z.from]}→${n[z.to]}</small></button>`}).join(''):'<span style="color:var(--soft)">三角形の和音を選ぶと、1音だけ動かして移れる先が出ます。</span>';
 }
-function hop(e){const b=e.target.closest('[data-t]');if(!b)return;const i=[...$('tnb').children].indexOf(b);stopP();S.v=voice(b.dataset.t.split(',').map(Number),S.v);show();play();if(i>=0)$('tnb').children[i].focus({preventScroll:true})}
+function hop(e){const b=e.target.closest('[data-t]');if(!b)return;const i=[...$('tnb').children].indexOf(b);stopP();aim=b.dataset.c?b.dataset.c.split(',').map(Number):null;S.v=voice(b.dataset.t.split(',').map(Number),S.v);show();play();if(i>=0)$('tnb').children[i].focus({preventScroll:true})}
 $('tn').onclick=hop;$('tnb').onclick=hop;
 
 /* ---- 起動 ---- */
