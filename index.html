@@ -96,7 +96,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 .curve button{border-color:#7a2436}.curve button:hover{background:#f6dcc4}.curve button.go{background:#0b6b50;border-color:#0b6b50;color:#fff}.curve button.go:hover{background:#095a43}
 .curve button.go[aria-pressed=true]{background:#3a0813;border-color:#3a0813}
 .curve .chips button[aria-pressed=true]{background:#3a0813;border-color:#3a0813;color:var(--ivory)}
-.curve input{accent-color:#0b6b50}
+.curve input{accent-color:#0b6b50}.curve a{color:#0b6b50}
 #tbt{min-height:3.4em}
 .curve .read{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
 .curve .read b{font:400 32px/1.2 "Zen Antique",serif}
@@ -115,6 +115,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
   <div><svg id="cur" role="img" aria-label="音の間隔とざらつきの関係を示す曲線"></svg>
   <label for="cent" style="position:absolute;clip-path:inset(50%)">2音の間隔（セント）</label><input id="cent" type="range" min="0" max="1300" value="702"></div>
   <div class="read"><b id="cn"></b><span id="ci"></span><button class="go" id="hold" aria-pressed="false">鳴らしながら滑らせる</button></div>
+  <p>この見せ方は19世紀からあります。ヘルムホルツは、同じド（C4）にもう1音を重ねて連続的に上げたときのざらつきを、バイオリンの倍音から計算し、山と谷の図にしました（<a href="https://archive.org/details/onsensationsofto00helmrich">『音感覚論』英訳第3版</a>、192〜193ページ、図60）。最初の1オクターブで最も深い谷は、オクターブと五度です。彼はざらつきの式をやや恣意的に選んだと断っていて、このページでは、後の実験をもとにした別の式を使っています。</p>
 </div></section>
 
 <style>
