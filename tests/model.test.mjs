@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -54,3 +54,38 @@ test('押した三角形がそのまま光る',()=>{let n=0;for(const half of [2
   for(const q of G)for(const c of [[q,f(q.x+1,q.y),f(q.x,q.y+1)],[f(q.x+1,q.y),f(q.x,q.y+1),f(q.x+1,q.y+1)]]){if(!c.every(Boolean))continue;n++;
     const at=[c.reduce((s,b)=>s+b.x+b.y/2,0)/3,c.reduce((s,b)=>s+b.y*.866,0)/3],key=a=>a.map(b=>b.x+','+b.y).sort().join(' ');
     assert.equal(key(M.place(c.map(b=>b.p),G,at)),key(c))}}assert.ok(n>100)});
+const LOOP=[[0,0],[0,1],[8,0],[8,1],[4,0],[4,1]].reduce((a,t)=>[...a,M.voice(t,a.at(-1)??[60,64,67])],[]);
+test('1音ずつ動いて一周する例',()=>{LOOP.forEach((c,i)=>{const n=LOOP[(i+1)%6],d=c.map((m,j)=>Math.abs(m-n[j]));assert.deepEqual(d.sort(),[0,0,1],`${i}番目`)});
+  assert.deepEqual(M.tune(LOOP).map(n=>n%12),[0,3,8,11,4,7])}); // C E♭ A♭ B E G
+test('下書きの旋律',()=>{const sets=[LOOP,[4,5,6,7].map(i=>M.PRE[i].v),[[60,64,67]],[[59,62,65,67],[59,62,67]],[[60,64,67],[60,64,67]],[4,8,9,0,1,2,3].map(i=>M.PRE[i].v)];
+  for(const cs of sets){const t=M.tune(cs);assert.equal(t.length,cs.length);
+    cs.forEach((c,i)=>{const pc=c.map(n=>n%12),old=cs.at(i-1).map(n=>n%12),mv=pc.filter(p=>!old.includes(p));
+      assert.ok(t[i]>=67&&t[i]<=84);assert.ok((mv.length?mv:pc).includes(t[i]%12));
+      const to=t[(i+1)%t.length],f=M.fill(t[i],to,c);assert.ok(f.length===1||f.length===2);assert.ok(f.every(n=>pc.includes(n%12)));assert.notEqual(f[0],t[i])})}
+  assert.deepEqual(M.tune([]),[]);assert.deepEqual(M.fill(72,79,[60,64,67]),[76]);assert.deepEqual(M.fill(84,72,[60,64,67]),[79,76])});
+const TRI=(k,n)=>M.goals(k,n).to.map(z=>z.t.join()+(z.go?'!':''));
+test('調の働き',()=>{for(let key=0;key<12;key++){const c=ALL.filter(t=>M.role(t,key));assert.equal(c.length,6);
+    const mj=[0,2,4,5,7,9,11].map(d=>(d+key)%12);for(const t of ALL)assert.equal(!!M.role(t,key),M.tri(t).every(p=>mj.includes(p)))} // 長音階の音だけでできた三和音
+  assert.deepEqual([[0,0],[5,0],[7,0]].map(t=>M.role(t,0)),[['主'],['下'],['属']]);assert.deepEqual(M.role([2,0],7),['属'])});
+test('行き先の例',()=>{const v=t=>M.voice(t,[60,64,67]);
+  assert.deepEqual(TRI(v([7,0]),0),['0,0!','9,1']);assert.deepEqual(TRI([59,62,65,67],0),['0,0!','9,1']); // G と G7
+  assert.deepEqual(TRI(v([5,0]),0),['7,0','2,1','0,0']);assert.deepEqual(TRI(v([4,0]),0),['9,1!']);assert.deepEqual(TRI(v([2,0]),0),['7,0!']);assert.deepEqual(TRI([60,64,67,70],0),['5,0!']); // E→Am、D→G、C7→F
+  assert.deepEqual(TRI(v([8,0]),0),[]);assert.deepEqual(TRI([60,64,68],0),[]);assert.deepEqual(TRI([],0),[]);
+  for(const t of ALL)for(let key=0;key<12;key++)for(const z of M.goals(v(t),key).to){assert.ok(M.role(z.t,key),'行き先が調の外');if(z.go)assert.equal((t[0]+5)%12,z.t[0],'解決は五度下')}});
+test('網の上の向き',()=>{let n=0;const G=M.lattice(5.9),mv=(a,b)=>{const p=M.place(M.tri(a),G,[.5,.29]),q=M.place(M.tri(b),G,M.mid(p),M.low(p));return[M.mid(q)[0]-M.mid(p)[0],M.low(q)-M.low(p)].map(n=>Math.round(n*10)/10).join()};
+  for(let k=0;k<12;k++){const t=(d,q)=>[(d+k)%12,q];assert.equal(mv(t(7,0),t(0,0)),'-1,0');assert.equal(mv(t(5,0),t(7,0)),'2,0');assert.equal(mv(t(0,0),t(5,0)),'-1,0');assert.equal(mv(t(9,1),t(2,1)),'-1,0')}
+  const at=v=>{let a=null,o=[];for(const c of v){a=M.core(c,M.locate(c,G,a?M.mid(a):[.5,.29],a?M.low(a):null));o.push(Math.round(M.mid(a)[0]*10)/10+','+M.low(a))}return o};
+  assert.deepEqual(at([4,5,6,7,4].map(i=>M.PRE[i].v)),['0.5,0','0,0','-0.5,0','1.5,0','0.5,0']); // C→Am→F→G7→C が1つの段の中で動く
+  for(const t of ALL)for(const z of M.moves(t)){const p=M.place(M.tri(t),G,[.5,.29]),q=M.place(M.tri(z.t),G,M.mid(p),M.low(p));const keep=p.filter(b=>b.p!==z.from);
+    if(G.some(b=>b.p===z.to&&keep.every(k=>M.gap(b,k)<1.01))){n++;assert.equal(q.filter(b=>p.includes(b)).length,2,'枠内に隣があるのに選ばない')}}assert.ok(n>=48,`${n}`)});
+test('螺旋で1周動かす',()=>{assert.deepEqual(M.lift([60,64,67],1,1),[60,67,76]);assert.deepEqual(M.lift([60,64,67],0,-1),[48,64,67]);assert.deepEqual(M.lift([60,64,67],2,1),[60,64,79]);
+  assert.equal(M.lift([76,79,84],0,1),null);assert.equal(M.lift([59,64,67],0,-1),null);assert.equal(M.lift([60,72],0,1),null); // 範囲の外と、もうある音
+  const all=[...ALL.map(t=>M.voice(t,[60,64,67])),...M.PRE.map(p=>p.v)],seen=new Set();
+  while(all.length){const v=all.pop();if(seen.has(v.join()))continue;seen.add(v.join());
+    v.forEach((m,j)=>[-1,1].forEach(d=>{const u=M.lift(v,j,d);if(!u)return;all.push(u);
+      assert.equal(new Set(u).size,v.length);assert.ok(u.every((n,i)=>n>=M.VLO&&n<=M.VHI&&(!i||n>u[i-1])));
+      assert.deepEqual([...new Set(u.map(n=>n%12))].sort(),[...new Set(v.map(n=>n%12))].sort()); // 音名は変わらない
+      assert.deepEqual(M.lift(u,u.indexOf(m+12*d),-d),v)}))}assert.ok(seen.size>150,`${seen.size}`)}); // 逆に動かせば戻る
+test('高さでざらつきが変わる',()=>{for(const [v,z] of [[[60,64,67],38],[[60,67,76],18],[[48,64,67],27],[[48,52,55],70],[[59,62,65,67],49],[[55,65,71,74],28]])assert.equal(Math.round(M.rough(M.fr(v,false))),z)});
+test('前の和音からの動き',()=>{const n=(a,b)=>M.lead(a,b).reduce((s,[x,y])=>s+Math.abs(x-y),0);
+  assert.equal(n([60,64,67],[60,64,69]),2);assert.equal(n([60,64,67],[60,64,67]),0);assert.deepEqual(M.lead([59,62,65,67],[60,64,67]),[[59,60],[65,64],[67,67]]);assert.deepEqual(M.lead([60,65,69],[59,62,65,67]),[[60,59],[60,62],[65,65],[65,67]])});

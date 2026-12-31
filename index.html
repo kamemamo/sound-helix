@@ -153,14 +153,54 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #tn text{pointer-events:none}
 #tnt{min-height:3.4em}
 #tnb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px}
-#tnb button small{margin-left:8px;font-size:13px;color:var(--soft)}
+#tnf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px}#tnw{display:grid;gap:10px}#tnw[hidden]{display:none}
+.key{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.key select{font:inherit;color:var(--ivory);background:var(--deep);border:1px solid var(--copper);border-radius:6px;min-height:44px;padding:6px 12px}
+#tnb button small,#tnf button small{margin-left:8px;font-size:13px;color:var(--soft)}
+.song{display:grid;gap:16px;border-top:2px solid var(--copper);padding-top:14px}
+.song h3{font:400 24px/1.4 "Zen Antique",serif;margin:0}
+.song button:disabled{opacity:.45;cursor:default}
+#sgo{flex:none}
+#sgr[aria-pressed=true]::before{content:"● "}
+#sgl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-height:76px}
+#sgl button{border-radius:6px;padding:6px 12px;min-width:74px;height:100%;font-size:13px;line-height:1.5;color:var(--soft);text-align:left}
+#sgl button[aria-pressed=true]{background:var(--lift);border-color:var(--ivory);box-shadow:0 0 0 1px var(--ivory);font-weight:400}
+#sgl b{display:block;font-size:18px;color:var(--ivory)}
+#sgl button.on{background:var(--ivory);border-color:var(--ivory);color:var(--deep)}#sgl button.on b{color:var(--deep)}
+#coil{display:grid;gap:14px 36px}#coil[hidden],#cohint[hidden]{display:none}
+#cw{display:block;width:100%;height:clamp(400px,56vh,520px);touch-action:pan-y;cursor:grab;border-radius:6px}
+#coil>div{display:grid;gap:12px;align-content:center}#coil h4{font:400 22px/1.4 "Zen Antique",serif;margin:0}
+#coil p{font-size:14px;color:var(--soft)}#coil #cot{font-size:16px;color:var(--ivory);min-height:5.1em}
+#cor{display:grid;gap:8px}#cor div{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;max-width:380px}
+#cor b{font-size:18px}#cor button{padding:6px 8px}#cor small{margin-left:8px;font-size:13px;color:var(--soft)}
+@media(min-width:860px){#coil{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 </style>
 <section class="band net"><div class="in">
   <h2>三角形の網で見ると、近い和音が隣り合う</h2>
   <p>同じ12の音を、横に五度、右上に長三度、右下に短三度の間隔で並べた「トネッツ」です。上向きの三角形は C のような長三和音、下向きは Am のような短三和音。辺を共有する隣の三角形へは、2つの音を残し、1つの音だけを動かして移れます。三角形を押すと鳴ります。</p>
+  <div><label for="tnk" class="key">調の働きを重ねる<select id="tnk"></select></label></div>
   <svg id="tn" role="img" aria-label="トネッツ"></svg>
   <p id="tnt"></p>
+  <div id="tnw"><p id="tnr"></p><div id="tnf" role="group" aria-label="働きから見た行き先の例"></div></div>
   <div id="tnb" role="group" aria-label="1音だけ動かして移れる和音"></div>
+  <p style="font-size:14px;color:var(--soft)">「主」はトニック（落ち着く場所）、「属」はドミナント（主へ戻りたくなる場所）、「下」はサブドミナント（主から離れる場所）です。ハ長調なら Am・Dm・Em を、それぞれ主・下・属の仲間として扱います。この分け方はリーマン（<a href="https://archive.org/details/cu31924022305357">『Harmony Simplified』1896年</a>）によります。Em は属の仲間とも、主和音の1音を半音下げた形とも読めます。矢印はよくある行き先の例で、正解の道ではありません。長調だけを扱い、ざらつきとは別の見方です。</p>
+  <div class="song">
+    <h3>網をたどって、曲の下書きを作る</h3>
+    <p>「記録する」を押してから三角形や和音ボタンを押すと、たどった順に和音が並び（16個まで）、網の上に点線の道が出ます。並びは最後まで行くと先頭へ戻り、止めるまでくり返します。1つの和音は4拍です。</p>
+    <div class="chips"><button id="sgr" aria-pressed="false">記録する</button><button id="sgu">1つ戻す</button><button id="sgx">全部消す</button></div>
+    <div class="chips" id="sge" role="group" aria-label="例を入れる"></div>
+    <ol id="sgl" aria-label="和音の並び"></ol>
+    <p id="cohint" hidden>並びの和音を押すと、螺旋の上で音の高さを変えられます。</p>
+    <div id="coil" hidden>
+      <canvas id="cw" role="img" aria-label="和音の高さを決める螺旋"></canvas>
+      <div><h4 id="coh"></h4><p id="cot"></p>
+      <div id="cor" role="group" aria-label="1周上げる、1周下げる"></div>
+      <p>矢印のついた輪かボタンを押すと、その音が螺旋を1周、真上か真下へ動きます。ボタンの数字は、動かしたあとのざらつきです。音名は同じなので、床の図形と網の三角形は変わりません。白い帯は、前の和音からの動きです。</p></div>
+    </div>
+    <div class="opt"><span>旋律</span><span class="chips" id="sgm" role="group" aria-label="旋律"></span><label for="sgb">速さ<input id="sgb" type="range" min="50" max="140" value="90"><output id="sgo" for="sgb"></output></label></div>
+    <div><button class="go" id="sgp">下書きを鳴らす</button></div>
+    <p style="font-size:14px;color:var(--soft)">「動いた音」は、直前の和音になかった音を1つずつ選んでつないだ旋律です。「間を埋める」は、次の音までの間を同じ和音の音でつなぎます。どちらも図から機械的に作った骨組みで、リズムや盛り上がりは含みません。ざらつきの数字は和音だけの値で、小さいほど良い曲になるという意味ではありません。並びは保存されず、ページを読み込み直すと消えます。</p>
+  </div>
   <p style="font-size:14px;color:var(--soft)">緑の輪は、直前の和音にもあった音です。網は上下左右にくり返すので、同じ名前の音が何度も出てきますが、平均律ではどれも同じ音です。ここでの近さは、共通する音の多さと動きの小ささを表します。ざらつきの小ささとは別のもので、隣へ進むのが正しいという意味でもありません。この網のもとになった、五度と長三度で音をつなぐ図は、オイラーが調律の手順を示すために載せました（<a href="https://archive.org/details/bub_gb_aekmN1V98GcC">『新しい音楽理論の試み』1739年</a>、146〜147ページ）。</p>
 </div></section>
 
@@ -267,7 +307,7 @@ const PG=[{n:'C → Am → F → G7 → C',c:[4,5,6,7,4]},{n:'C → G → Am →
 const EX={G:{n:'G',v:[59,62,67]},D:{n:'Dm7',v:[60,62,65,69]}};
 const ch=x=>typeof x==='number'?PRE[x]:EX[x];
 
-let S={v:[60,64,67],ji:false,pg:0,tilt:66,cent:702,tb:0};
+let S={v:[60,64,67],ji:false,pg:0,tilt:66,cent:702,tb:0,key:0,sg:{c:[],b:90,m:1}};
 const fr=(v,ji=S.ji)=>ji&&v.length?v.map(m=>{const d=m-v[0];return hz(v[0])*JI[d%12]*2**Math.floor(d/12)}):v.map(hz);
 
 /* 和音の名前 */
@@ -316,14 +356,55 @@ function voice(t,v){
 const NX=q=>q.x+q.y/2,NY=q=>q.y*.866,gap=(a,b)=>Math.hypot(NX(a)-NX(b),NY(a)-NY(b));
 /* 網の点。half は中央からの横幅（五度1歩＝1）。5段あれば、幅360pxでも24の三和音がすべて入る */
 const lattice=half=>{const G=[];for(let y=-2;y<=2;y++)for(let x=-12;x<=12;x++){const q={x,y,p:net12(x,y)};if(Math.abs(NX(q)-.75)<=half)G.push(q)}return G};
-/* 音の組を網のどこで光らせるか。まとまりが小さいものを選び、同じなら near（直前の場所）に近いほうにする */
-function place(pc,grid,near){
+const mid=a=>[a.reduce((s,q)=>s+NX(q),0)/a.length,a.reduce((s,q)=>s+NY(q),0)/a.length],low=a=>Math.min(...a.map(q=>q.y));
+/* 音の組を網のどこで光らせるか。まとまりが小さいものを選び、同じなら near（直前の場所）に近いほうにする。
+   row（直前の段）を渡すと、同じ段を少し優先する。五度の動きが左右の動きとして見えるようにするため。
+   sub を渡すと、その音だけで場所の近さを測る */
+function place(pc,grid,near,row=null,sub=null){
   let best=[],bc=1e9;
   const go=(i,a,c)=>{if(c>=bc)return;
-    if(i===pc.length){const X=a.reduce((s,q)=>s+NX(q),0)/i,Y=a.reduce((s,q)=>s+NY(q),0)/i,z=c+.01*Math.hypot(X-near[0],Y-near[1]);if(z<bc){bc=z;best=a}return}
+    if(i===pc.length){const b=sub?a.filter(q=>sub.includes(q.p)):a,m=mid(b),z=c+.01*Math.hypot(m[0]-near[0],m[1]-near[1])+(row===null||low(b)===row?0:.005);if(z<bc){bc=z;best=a}return}
     for(const q of grid)if(q.p===pc[i])go(i+1,[...a,q],c+a.reduce((s,b)=>s+gap(b,q),0))};
   if(pc.length)go(0,[],0);return best;
 }
+
+/* 長調での働き。リーマンの分け方にならい、主（トニック）、属（ドミナント）、下（サブドミナント）と、それぞれの平行和音（仲間）を分ける。
+   Em にあたる和音は、属の平行和音とも、主和音の1音を半音下げた形とも読める */
+const ROLE={'0,0':['主'],'7,0':['属'],'5,0':['下'],'9,1':['主',1],'2,1':['下',1],'4,1':['属',1]};
+const role=([r,q],key)=>ROLE[(r-key+12)%12+','+q]||null;
+/* 行き先の例。w は動きの呼び方で、go は強く描く解決。7の和音は、もとの三和音の働きで扱う */
+function goals(v,key){
+  const c=chord(v),k=c&&c.k;if(!c||!/^0,[34],7(,1[01])?$/.test(k))return{t:null,to:[]};
+  const t=[c.r,k[2]==='3'?1:0],o=role(t,key),at=(d,q)=>[(key+d)%12,q],five=[0,1].map(q=>[(c.r+5)%12,q]).find(z=>role(z,key));
+  if(five&&!t[1]&&(!o||k==='0,4,7,10')&&!(o&&o[0]==='属'))return{t,o,lead:five,to:[{t:five,w:'解決する',go:1}]};
+  const G={'主':[[5,0,'離れる'],[7,0,'ドミナントへ'],[9,1,'仲間へ']],'属':[[0,0,'解決する',1],[9,1,'解決をかわす']],'下':[[7,0,'ドミナントへ'],[2,1,'仲間へ'],[0,0,'戻る']],
+    '主1':[[2,1,'離れる'],[5,0,'離れる']],'下1':[[7,0,'ドミナントへ']],'属1':[[9,1,'主の仲間へ'],[5,0,'離れる']]};
+  return{t,o,to:o?G[o.join('')].map(([d,q,w,go])=>({t:at(d,q),w,go})):[]};
+}
+
+/* 光っている点のうち、三和音にあたる部分。G7 なら G の三角形。動く向きはここから測る */
+const core=(v,a)=>{const t=goals(v,0).t;return t?a.filter(q=>tri(t).includes(q.p)):a};
+/* 和音 v を置く場所。7の和音も、三和音の部分の位置で選ぶ */
+const locate=(v,grid,near,row)=>{const t=goals(v,0).t;return place([...new Set(v.map(m=>m%12))],grid,near,row,t&&tri(t))};
+
+/* 曲の下書きの旋律。cs は和音（MIDI番号の組）の並びで、先頭の直前は最後の和音とみなす。
+   直前の和音になかった音のうち、いまの旋律にいちばん近いものを選ぶ。新しい音がなければ、その和音に残る音を続ける */
+const near1=(pcs,m)=>{let b=null;for(let n=67;n<=84;n++)if(pcs.includes(n%12)&&(b===null||Math.abs(n-m)<Math.abs(b-m)))b=n;return b};
+function tune(cs){let m=74;return cs.map((c,i)=>{
+  const old=cs[(i+cs.length-1)%cs.length].map(n=>n%12),pc=c.map(n=>n%12),mv=pc.filter(p=>!old.includes(p));
+  return m=near1(mv.length?mv:pc,m)})}
+/* 旋律の m から次の音 to までの間を、和音 c の音で埋める。間に音がなければ、隣の和音の音へ寄ってから戻る */
+function fill(m,to,c){
+  const pc=c.map(n=>n%12),T=[];for(let n=62;n<=89;n++)if(pc.includes(n%12)&&n!==m)T.push(n);
+  const b=T.filter(n=>(n-m)*(n-to)<0);if(to<m)b.reverse();
+  return b.length>1?[b[0],b[b.length-1]]:b.length?b:[T.reduce((a,n)=>Math.abs(n-m)<Math.abs(a-m)?n:a),m];
+}
+
+/* 和音の高さ。j 番目の音を、螺旋で d 周（1周＝1オクターブ）動かす。C3〜C6 の外へ出るときと、もうある音に重なるときは null */
+const VLO=48,VHI=84;
+const lift=(v,j,d)=>{const n=v[j]+12*d;return n<VLO||n>VHI||v.includes(n)?null:v.map((m,i)=>i===j?n:m).sort((a,b)=>a-b)};
+/* 和音 a から b への各音の動き [元, 先]。音の数が同じなら低いほうから順に組にし、違うときは、いちばん近い音から動いたとみなす */
+const lead=(a,b)=>b.map((m,i)=>[a.length===b.length?a[i]:a.reduce((s,n)=>Math.abs(n-m)<Math.abs(s-m)?n:s),m]);
 
 /* 倍音の組を調べる */
 const STRONG=.36,SOFT=.18; /* ギザギザは SOFT を超えた組に描き、STRONG を超えた組を「強くぶつかる」に数える */
@@ -341,13 +422,14 @@ function analyse(){
 }
 
 /* ---- 螺旋 ---- */
-const cv=$('cv'),g=cv.getContext('2d');
+/* 描く場所は2つ。いちばん上の図と、下書きの和音の高さを決める図（coil）。coil では花びらの代わりに、前の和音からの動きと、1周上と下の行き先を描く */
+const VW=[{cv:$('cv'),yaw:-.62},{cv:$('cw'),yaw:-.62,tilt:74,coil:true}];VW.forEach(V=>{V.g=V.cv.getContext('2d');V.dots=[]});
 const LO=48,HI=96,OCT=.8;
-let W=0,H=0,yaw=-.62,ring=0,dots=[],raf=0;
+let ring=0,raf=0;
 const FONT='"Zen Kaku Gothic New","Hiragino Sans",sans-serif';
-function draw(now=performance.now()){
-  raf=0;if(!W)return;
-  const el=(1-S.tilt/100)*Math.PI/2,ce=Math.cos(el),se=Math.sin(el),yw=yaw*Math.min(1,ce*1.6);
+function draw(now=performance.now()){raf=0;for(const V of VW)if(V.W)paint(V,now);if(now<ring&&!calm)ask()}
+function paint(V,now){
+  const {g,W,H,coil}=V,el=(1-(V.tilt??S.tilt)/100)*Math.PI/2,ce=Math.cos(el),se=Math.sin(el),yw=V.yaw*Math.min(1,ce*1.6);
   const fy=-.3,top=(HI-LO)/12*OCT,yc=(fy+top)/2;
   const s=Math.min(W/3.75,(H-34)/((top-fy)*ce+2*1.68*se+.12)),cx=W/2,cy=H/2;
   const pr=(m,r,y)=>{const a=m/12*TAU+yw,x=r*Math.sin(a),z=-r*Math.cos(a);return{x:cx+x*s,y:cy-(y-yc)*ce*s+z*se*s,d:z*ce+y*se*.2,z}};
@@ -375,11 +457,17 @@ function draw(now=performance.now()){
   /* 立体の部品を奥から */
   const it=[];
   for(let m=LO;m<HI;m+=.5){const a=on(m),b=on(m+.5),f=(a.z*ce+1)/2;it.push([a.d,()=>{g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle=`rgba(232,160,119,${.38+.62*f})`;g.lineWidth=2+3*f;g.stroke()}])}
-  for(let i=0;i<PET.length-1;i++){const p=PET[i],q=PET[i+1],a=on(p.m,1.03),b=on(q.m,1.03),c=on(q.m,1.03+.5*q.c**1.3),d=on(p.m,1.03+.5*p.c**1.3);
+  if(!coil)for(let i=0;i<PET.length-1;i++){const p=PET[i],q=PET[i+1],a=on(p.m,1.03),b=on(q.m,1.03),c=on(q.m,1.03+.5*q.c**1.3),d=on(p.m,1.03+.5*p.c**1.3);
     it.push([a.d-.01,()=>{path([a,b,c,d]);g.closePath();g.fillStyle=`rgba(140,242,208,${.16+.5*p.c})`;g.fill();g.beginPath();g.moveTo(d.x,d.y);g.lineTo(c.x,c.y);g.strokeStyle='rgba(140,242,208,.75)';g.lineWidth=1.3;g.stroke()}])}
-  dots=[];
-  for(let m=LO;m<=HI;m++){const p=on(m);if(m<=72)dots.push({m,...p});it.push([p.d+.01,()=>{g.beginPath();g.arc(p.x,p.y,m<=72?3:2,0,TAU);g.fillStyle='#fff3df';g.globalAlpha=m<=72?.85:.45;g.fill();g.globalAlpha=1}])}
+  V.dots=[];
+  for(let m=LO;m<=HI;m++){const p=on(m);if(!coil&&(m<=72||S.v.includes(m)))V.dots.push({m,...p});it.push([p.d+.01,()=>{g.beginPath();g.arc(p.x,p.y,m<=72?3:2,0,TAU);g.fillStyle='#fff3df';g.globalAlpha=m<=72?.85:.45;g.fill();g.globalAlpha=1}])}
   for(const {m,q} of sel){const a=on(q),b=pr(m,1,fy);it.push([a.d-.02,()=>{g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.setLineDash([3,4]);g.strokeStyle='rgba(255,243,223,.7)';g.lineWidth=1.4;g.stroke();g.setLineDash([])}])}
+  if(coil&&idx()>=0){
+    for(const [a,b] of from()){if(a===b)continue;const n=Math.abs(b-a)*2,A=[...Array(n+1)].map((_,i)=>on(a+(b-a)*i/n,1));
+      it.push([on((a+b)/2).d+.02,()=>{path(A);g.strokeStyle='rgba(255,243,223,.5)';g.lineWidth=10;g.stroke();g.beginPath();g.arc(A[0].x,A[0].y,6,0,TAU);g.fillStyle='#5b1020';g.fill();g.strokeStyle='#fff3df';g.lineWidth=2;g.stroke()}])}
+    S.v.forEach((m,j)=>[-1,1].forEach(d=>{if(!lift(S.v,j,d))return;const a=on(m),q=on(m+12*d);V.dots.push({j,k:d,...q});
+      it.push([q.d+.06,()=>{g.setLineDash([3,4]);g.strokeStyle='#fff3df';g.lineWidth=1.6;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(q.x,q.y);g.stroke();g.setLineDash([]);g.beginPath();g.arc(q.x,q.y,11,0,TAU);g.fillStyle='#5b1020';g.fill();g.lineWidth=2;g.stroke();
+        g.beginPath();g.moveTo(q.x-4,q.y+2*d);g.lineTo(q.x,q.y-2.5*d);g.lineTo(q.x+4,q.y+2*d);g.stroke()}])}))}
   const live=now<ring;
   for(const x of [...WEAK,...BAD]){if(Math.max(x.a.m,x.b.m)>HI)continue;const wd=.08*big(x.d),lo=Math.min(x.a.m,x.b.m),hi=Math.max(x.a.m,x.b.m),n=10,md=on((lo+hi)/2);
     it.push([md.d+.03,()=>{path([...Array(n+1)].map((_,i)=>{const t=i/n,w=(i%2?1:-1)*(i%n?1:0)*(live?wd*(1+.6*Math.sin(now/45+x.d*9)):wd);const m=lo+(hi-lo)*t;return pr(m,1+w,hy(m)+w*.5)}));g.strokeStyle='#ffd54a';g.lineWidth=thick(x.d);g.stroke()}])}
@@ -395,17 +483,16 @@ function draw(now=performance.now()){
       let x=side>0?Math.max(l.x+18,cx+px):Math.min(l.x-18,cx-px)-w;x=Math.max(0,Math.min(W-w,x));
       g.beginPath();g.moveTo(l.x,l.y);g.lineTo(side>0?x:x+w,y);g.strokeStyle='#fff3df';g.lineWidth=1;g.stroke();
       g.fillStyle='#fff3df';g.beginPath();g.roundRect(x,y-12,w,24,5);g.fill();g.fillStyle='#3a0813';g.textAlign='left';g.fillText(l.t,x+7,y+1)}}
-  if(live&&!calm)ask();
 }
 const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
-const rc=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw()});
+const rc=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);for(const V of VW){V.W=V.cv.clientWidth;V.H=V.cv.clientHeight;V.cv.width=V.W*d;V.cv.height=V.H*d;V.g.setTransform(d,0,0,d,0,0)}draw()});
 let dn=null;
-cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,yaw,t:S.tilt,mv:0};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.mv=Math.max(dn.mv,Math.hypot(dx,dy));if(dn.mv<5)return;
-  yaw=dn.yaw-dx*.008;if(e.pointerType==='mouse'){S.tilt=Math.max(0,Math.min(100,dn.t-dy*.25));$('tilt').value=S.tilt}ask()});
-cv.addEventListener('pointerup',e=>{if(dn&&dn.mv<5){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
-  const c=dots.map(d=>({...d,r:Math.hypot(d.x-x,d.y-y)})).filter(d=>d.r<20).sort((a,b)=>a.r-b.r||b.d-a.d)[0];if(c)flip(c.m)}dn=null});
-cv.addEventListener('pointercancel',()=>dn=null);
+for(const V of VW){const cv=V.cv,hit=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return V.dots.map(d=>({...d,r:Math.hypot(d.x-x,d.y-y)})).filter(d=>d.r<20).sort((a,b)=>a.r-b.r||b.d-a.d)[0]};
+  cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,yaw:V.yaw,t:V.tilt??S.tilt,mv:0};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!dn){if(V.coil)cv.style.cursor=hit(e)?'pointer':'';return}const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.mv=Math.max(dn.mv,Math.hypot(dx,dy));if(dn.mv<5)return;
+    V.yaw=dn.yaw-dx*.008;if(e.pointerType==='mouse'){const t=Math.max(0,Math.min(100,dn.t-dy*.25));if(V.coil)V.tilt=t;else{S.tilt=t;$('tilt').value=t}}ask()});
+  cv.addEventListener('pointerup',e=>{const c=dn&&dn.mv<5&&hit(e);dn=null;if(c)V.coil?turn(c.j,c.k):flip(c.m)});
+  cv.addEventListener('pointercancel',()=>dn=null)}
 $('tilt').addEventListener('input',e=>{S.tilt=+e.target.value;ask()});
 
 /* ---- 音 ---- */
@@ -419,13 +506,13 @@ function tone(f,to){const p=TB[S.tb].p,z=.56/Math.hypot(...p.map(q=>q[1]));
 function sound(F,at=0,len=2.4,to=null){
   const a=audio(),t=a.currentTime+.03+at,v=.5/Math.sqrt(F.length||1);
   F.forEach(f=>{const e=a.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.03);e.gain.setTargetAtTime(v*.55,t+.05,.5);e.gain.setTargetAtTime(0,t+len-.35,.1);e.connect(to||out);tone(f,e).forEach(({o})=>{o.start(t);o.stop(t+len+.4)})})}
-function play(){try{sound(fr(S.v));ring=performance.now()+2400;ask()}catch(e){}}
+function play(){if(run)return;try{sound(fr(S.v));ring=performance.now()+2400;ask()}catch(e){}}
 $('vol').addEventListener('input',()=>{if(ac)out.gain.value=($('vol').value/100)**1.5*.5});
-$('play').onclick=play;
+$('play').onclick=()=>{if(run)stopP();play()};
 
 /* ---- 盤面 ---- */
 $('chips').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){stopP();S.v=[...PRE[b.dataset.i].v];show();play()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){stopP();S.v=[...PRE[b.dataset.i].v];show();note();play()}};
 {let w=0,h='';for(let m=48;m<=72;m++){const b=[1,3,6,8,10].includes(m%12);
   h+=b?`<button class="b" data-m="${m}" aria-label="${nm(m)}" style="left:${w/15*100}%"></button>`:`<button class="w" data-m="${m}">${nm(m)}<small>${Math.round(hz(m))}</small></button>`;if(!b)w++}
  $('keys').innerHTML=h}
@@ -450,7 +537,8 @@ function show(){
   $('say').textContent=talk(p,r);TBS.forEach(d=>d.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tb)));
   $('rv').textContent=S.v.length>1?Math.round(r):'–';$('rm').style.left=Math.min(100,r)+'%';
   $('c1').textContent=HIT.length+'組';$('c2').textContent=BAD.length+'組';
-  ladder();bars();prog();tonnetz();draw();
+  if(!run&&S.sg.c[pick]?.v.join()!==k)pick=-1; /* 並びと別の和音に変わったら、高さを決める図を閉じる */
+  ladder();bars();prog();tonnetz();song();draw();
 }
 
 /* ---- 倍音のはしご ---- */
@@ -518,7 +606,7 @@ function bars(){
   $('bart').textContent=S.tb?`いまの音色「${TB[S.tb].n}」では順番が変わり、3音以上の和音は小さいほうから ${a.filter(p=>p.v.length>2).map(p=>p.n).join('、')} です。`:'';
   $('bars').innerHTML=a.map(p=>{const s=/aug|dim/.test(p.n);return`<button data-i="${p.i}" class="${s?'sym':''}"><svg viewBox="-26 -26 52 52">${mini(p.v,21,s)}</svg><span>${p.n}</span><span class="bar"><i style="width:${p.z*.86}%"></i>${Math.round(p.z)}</span></button>`}).join('');
 }
-$('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;stopP();S.v=[...PRE[i].v];show();play();$('bars').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})};
+$('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;stopP();S.v=[...PRE[i].v];show();note();play();$('bars').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})};
 
 /* ---- 進行 ---- */
 $('pgs').innerHTML=PG.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
@@ -535,12 +623,12 @@ function prog(){
     o+=`<g transform="translate(${x(i)} ${Y})">${s?`<circle r="${r+7}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}${mini(c.v,r)}<text y="${r+30}" text-anchor="middle" font-size="22" font-weight="700" fill="${s?'#8cf2d0':'#fff3df'}">${c.n}</text><text y="${r+50}" text-anchor="middle" font-size="14" fill="#f0c9b4">${w<520?'':'ざらつき '}${Math.round(R[i])}</text></g>`});
   el.innerHTML=o;
 }
-function stopP(){timers.forEach(clearTimeout);timers=[];lit=-1;if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.04);bus=null}$('pp').textContent='進行を鳴らす'}
+function stopP(){timers.forEach(clearTimeout);timers=[];lit=-1;if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.04);bus=null}$('pp').textContent='進行を鳴らす';if(run){run=false;pick=step;step=-1;song()}}
 function goP(){try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
   const cs=PG[S.pg].c.map(ch);$('pp').textContent='止める';
   cs.forEach((c,i)=>timers.push(setTimeout(()=>{lit=i;S.v=[...c.v];show();try{sound(fr(c.v),0,i===cs.length-1?2.6:1.35,bus)}catch(e){}ring=performance.now()+1300;ask()},i*1300)));
   timers.push(setTimeout(()=>{stopP();prog()},cs.length*1300+1200))}
-$('pp').onclick=()=>{if(timers.length){stopP();prog()}else goP()};
+$('pp').onclick=()=>{const on=timers.length&&!run;stopP();on?prog():goP()};
 
 /* ---- トネッツ ---- */
 let aim=null; /* 三角形を直接押したときの、その中心。押した場所を光らせるために使う */
@@ -549,17 +637,22 @@ function tonnetz(){
   const el=$('tn'),w=el.clientWidth;if(!w)return;
   const s=Math.max(58,Math.min(96,w/8)),R=s*.25,top=R+6,h=4*.866*s+2*top,X=q=>w/2+(NX(q)-.75)*s,Y=q=>top+(2-q.y)*.866*s;
   el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const G=lattice((w/2-R-2)/s),find=(x,y)=>G.find(q=>q.x===x&&q.y===y),pc=[...new Set(S.v.map(m=>m%12))],k=[...pc].sort((a,b)=>a-b).join(),mid=a=>a.length?[a.reduce((t,q)=>t+NX(q),0)/a.length,a.reduce((t,q)=>t+NY(q),0)/a.length]:[.5,.29],near=aim||mid(net.a);aim=null;
-  if(k!==net.k){net={k,pc,n:chord(S.v)?label(S.v):pc.map(p=>SP[p]).join('・'),a:place(pc,G,near),was:net.k?{pc:net.pc,a:net.a,n:net.n}:null}}
-  else net.a=place(pc,G,near); /* 同じ和音の別の三角形を押したときと、幅が変わったとき */
+  const G=lattice((w/2-R-2)/s),find=(x,y)=>G.find(q=>q.x===x&&q.y===y),pc=[...new Set(S.v.map(m=>m%12))],k=[...pc].sort((a,b)=>a-b).join(),near=aim||(net.a.length?net.c:[.5,.29]),row=aim||!net.a.length?null:net.row;aim=null;
+  if(k!==net.k){net={k,pc,n:chord(S.v)?label(S.v):pc.map(p=>SP[p]).join('・'),a:locate(S.v,G,near,row),was:net.k?{pc:net.pc,a:net.a,n:net.n}:null}}
+  else net.a=locate(S.v,G,near,row); /* 同じ和音の別の三角形を押したときと、幅が変わったとき */
   const on=q=>net.a.some(b=>b.x===q.x&&b.y===q.y),old=net.was?net.was.pc:[],C=(...a)=>a.map(q=>X(q).toFixed(1)+' '+Y(q).toFixed(1)).join('L');let o='',f='',t='';
   for(const q of G)for(const [dx,dy] of [[1,0],[0,1],[1,-1]]){const b=find(q.x+dx,q.y+dy);if(!b)continue;const l=on(q)&&on(b);(l?f+=`<path d="M${C(q,b)}" stroke="#fff3df" stroke-width="5"/>`:o+=`<path d="M${C(q,b)}" stroke="#e8a077" stroke-width="1.2" opacity=".6"/>`)}
-  for(const q of G)for(const u of [0,1]){const c=u?[find(q.x+1,q.y),find(q.x,q.y+1),find(q.x+1,q.y+1)]:[q,find(q.x+1,q.y),find(q.x,q.y+1)];if(!c.every(Boolean))continue;
+  for(const q of G)for(const u of [0,1]){const c=u?[q,find(q.x-1,q.y+1),find(q.x,q.y+1)]:[q,find(q.x+1,q.y),find(q.x,q.y+1)];if(!c.every(Boolean))continue;
     const z=u?[c[1].p,1]:[q.p,0],l=c.every(on),cx=c.reduce((n,b)=>n+X(b),0)/3,cy=c.reduce((n,b)=>n+Y(b),0)/3;
-    if(l)f+=`<path d="M${C(...c)}Z" fill="#fff3df" fill-opacity=".28"/>`;
-    t+=`<path class="tri" data-t="${z}" data-c="${mid(c)}" d="M${C(...c)}Z"/><text class="up" x="${cx}" y="${cy+5+(u?-1:1)*s*.03}" text-anchor="middle" font-size="13" ${l?'font-weight="700" fill="#fff3df"':'fill="#f0c9b4"'}>${tnm(z)}</text>`}
+    const w=S.key<0?null:role(z,S.key);
+    if(l)f+=`<path d="M${C(...c)}Z" fill="#fff3df" fill-opacity=".28"/>`;else if(w)o+=`<path d="M${C(...c)}Z" fill="#e8a077" fill-opacity="${w[1]?.16:.34}"/>`;
+    t+=`<path class="tri" data-t="${z}" data-c="${mid(c)}" d="M${C(...c)}Z"/><text class="up" x="${cx}" y="${cy+5+(u?-1:1)*s*.03}" text-anchor="middle" font-size="13" ${l?'font-weight="700" fill="#fff3df"':'fill="#f0c9b4"'+(S.sg.c.length>1?' stroke="#5b1020" stroke-width="5" paint-order="stroke"':'')}>${tnm(z)}${w?`<tspan font-size="11" dx="3">${w[0]}</tspan>`:''}</text>`}
+  {const z=core(S.v,net.a);net.c=z.length?mid(z):[.5,.29];net.row=z.length?low(z):null;net.G=G}
   const N=G.map(q=>{const l=on(q),c=l&&old.includes(q.p);return`<g transform="translate(${X(q).toFixed(1)} ${Y(q).toFixed(1)})">${c?`<circle r="${R+4}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}<circle r="${R}" fill="${l?'#fff3df':'#3a0813'}" stroke="#e8a077" stroke-width="${l?0:1.2}"/><text y="5" text-anchor="middle" font-size="${s<70?14:16}" ${l?'font-weight="700" fill="#3a0813"':'fill="#fff3df"'}>${(l?SP:NN)[q.p]}</text></g>`}).join('');
-  el.innerHTML=o+f+t+N;
+  const lim=(w/2-R-2)/s-.5,way=S.sg.c.filter(q=>q.at).map(q=>{
+    const a=Math.abs(q.at[0]-.75)<=lim?q.at:mid(core(q.v,locate(q.v,G,q.at,null))); /* 広い画面で記録した場所が枠の外なら、枠の中の同じ和音へ移す */
+    return(w/2+(a[0]-.75)*s).toFixed(1)+' '+(top+(2-a[1]/.866)*.866*s).toFixed(1)});
+  el.innerHTML=o+f+(way.length>1?`<path d="M${way.join('L')}" fill="none" stroke="#f0c9b4" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`:'')+t+N+arrows(X,Y,s);
   const T=triad(S.v),nn=a=>a.map(p=>SP[p]).join('・'),keep=pc.filter(p=>old.includes(p)),name=pc.length?label(S.v):'';let m='';
   if(!pc.length)m='音を置くと、網の上で光ります。';
   else if(T)m=`${name} は ${pc.map(p=>SP[p]).join('・')} の三角形です。`;
@@ -570,16 +663,101 @@ function tonnetz(){
      :sub.length?`${name} は、三角形 ${sub.map(tnm).join(' と ')} を含む形です。`:`${name} は、1つの三角形に収まりません。`}
   if(net.was&&pc.length>1&&old.length>1)m+=keep.length?`直前の ${net.was.n} とは ${nn(keep)} が共通です。`:`直前の ${net.was.n} とは、共通する音がありません。`;
   $('tnt').textContent=m;el.setAttribute('aria-label','トネッツ。'+m);
+  const A=net.go,K=S.key;$('tnw').hidden=K<0;
+  if(K>=0){const nm=label(S.v),kn=KEY[K].split('（')[0],J={'主':'トニック','属':'ドミナント','下':'サブドミナント'};
+    $('tnr').textContent=!A.t?`${kn}での働きは、三和音か、それに7度を足した和音を選ぶと出ます。`:A.lead?`${kn}では、${nm} は ${tnm(A.lead)} へ向かう臨時のドミナントとして使えます。`:A.o?`${kn}では、${nm} は${J[A.o[0]]}${A.o[1]?'の仲間':''}（${A.o[0]}）です。`:`${nm} は${kn}の6つの和音に入らず、行き先の例もありません。`;
+    $('tnf').innerHTML=A.to.map(q=>`<button data-t="${q.t}"${q.c?` data-c="${q.c}"`:''}>${tnm(q.t)}<small>${q.w}</small></button>`).join('')}
   $('tnb').innerHTML=T?'<span>1音だけ動かす</span>'+moves(T).map(z=>{const n=spell(tri(z.t));return`<button data-t="${z.t}">${tnm(z.t)}<small>${SP[z.from]}→${n[z.to]}</small></button>`}).join(''):'<span style="color:var(--soft)">三角形の和音を選ぶと、1音だけ動かして移れる先が出ます。</span>';
 }
-function hop(e){const b=e.target.closest('[data-t]');if(!b)return;const i=[...$('tnb').children].indexOf(b);stopP();aim=b.dataset.c?b.dataset.c.split(',').map(Number):null;S.v=voice(b.dataset.t.split(',').map(Number),S.v);show();play();if(i>=0)$('tnb').children[i].focus({preventScroll:true})}
-$('tn').onclick=hop;$('tnb').onclick=hop;
+const KEY=['ハ長調（C）','変ニ長調（D♭＝C♯）','ニ長調（D）','変ホ長調（E♭）','ホ長調（E）','ヘ長調（F）','嬰ヘ長調（F♯）','ト長調（G）','変イ長調（A♭）','イ長調（A）','変ロ長調（B♭）','ロ長調（B）'];
+$('tnk').innerHTML='<option value="-1">重ねない</option>'+KEY.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('tnk').onchange=()=>{S.key=+$('tnk').value;tonnetz()};
+/* 行き先の矢印。いまの場所から近い三角形へ向ける。解決は太く、ほかは細く描く */
+function arrows(X,Y,s){
+  net.go=S.key<0?{to:[]}:goals(S.v,S.key);if(!net.a.length)return'';let o='';
+  for(const q of net.go.to){const a=place(tri(q.t),net.G,net.c,net.row);q.c=mid(a);
+    const [x0,y0]=net.c,[x1,y1]=q.c,L=Math.hypot(x1-x0,y1-y0);if(L>4)continue;
+    const flat=Math.abs(y1-y0)<.01&&L>1.5,cx=(x0+x1)/2,cy=(y0+y1)/2-(flat?.58:0),u=(ax,ay,bx,by,d)=>{const l=Math.hypot(bx-ax,by-ay);return[ax+(bx-ax)*d/l,ay+(by-ay)*d/l]};
+    const m=Math.min(.31,L*.28),p=u(x0,y0,cx,cy,m),e=u(x1,y1,cx,cy,m),T=([x,y])=>[w0(X,x),w1(Y,y)],[ex,ey]=T(e),[px,py]=T(p),[mx,my]=T([cx,cy]),g=Math.atan2(ey-my,ex-mx),z=q.go?13:9,h=d=>`${(ex-z*Math.cos(g+d)).toFixed(1)} ${(ey-z*Math.sin(g+d)).toFixed(1)}`;
+    const d=`M${px.toFixed(1)} ${py.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}M${h(.5)}L${ex.toFixed(1)} ${ey.toFixed(1)}L${h(-.5)}`,n=q.go?4.5:2;
+    o+=`<path d="${d}" stroke="#5b1020" stroke-width="${n+4}"/><path d="${d}" stroke="#fff3df" stroke-width="${n}"/>`}
+  return`<g class="go" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${o}</g>`;
+}
+/* 網の座標から画面の座標へ */
+const w0=(X,x)=>X({x,y:0}),w1=(Y,y)=>Y({y:y/.866});
+function hop(e){const b=e.target.closest('[data-t]');if(!b)return;const g=b.parentElement,i=g.id==='tn'?-1:[...g.children].indexOf(b);stopP();aim=b.dataset.c?b.dataset.c.split(',').map(Number):null;S.v=voice(b.dataset.t.split(',').map(Number),S.v);show();note();play();if(i>=0)(g.children[i]||g.querySelector('button'))?.focus({preventScroll:true})}
+$('tn').onclick=hop;$('tnb').onclick=hop;$('tnf').onclick=hop;
+
+/* ---- 曲の下書き ---- */
+/* S.sg は {c: 和音の並び [{v, at}], b: 1分間の拍数, m: 旋律の種類}。at は網の上で光らせる中心 */
+const MEL=['なし','動いた音','間を埋める'],EXS=[{n:'例：1音ずつ動いて一周',t:[[0,0],[0,1],[8,0],[8,1],[4,0],[4,1]]},{n:'例：離れて戻る',i:[4,5,6,7]}];
+let rec=false,run=false,step=-1,pick=-1,past=[]; /* step は鳴っている和音、pick は高さを決める和音の番号。past は「1つ戻す」で戻る前の並び */
+const put=c=>{past.push(S.sg.c);S.sg.c=c};
+function note(){if(!rec)return;if(S.sg.c.length<16){put([...S.sg.c,{v:[...S.v],at:net.c}]);pick=S.sg.c.length-1}if(S.sg.c.length>=16)rec=false;song();tonnetz()}
+function song(){
+  const c=S.sg.c,M=tune(c.map(q=>q.v));
+  $('sgr').setAttribute('aria-pressed',rec);$('sgr').textContent=rec?'記録中':'記録する';$('sgr').disabled=!rec&&c.length>=16;
+  $('sgu').disabled=!past.length;$('sgx').disabled=!c.length;$('sgp').disabled=!c.length;$('sgp').textContent=run?'止める':'下書きを鳴らす';
+  $('sgo').textContent=`1分に${S.sg.b}拍`;
+  document.querySelectorAll('#sgm button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.sg.m));
+  const f=[...$('sgl').querySelectorAll('button')].indexOf(document.activeElement);
+  $('sgl').innerHTML=c.map((q,i)=>`<li><button data-i="${i}" ${i===step?'class="on" aria-current="step"':''} aria-pressed="${i===idx()}"><b>${label(q.v)}</b>${hi(q.v)}<br>ざらつき ${Math.round(rough(fr(q.v)))}${S.sg.m?`<br>旋律 ${spell(q.v)[M[i]%12]}`:''}</button></li>`).join('')||'<li>まだ和音がありません</li>';
+  if(f>=0)$('sgl').querySelectorAll('button')[f]?.focus({preventScroll:true});
+  coil(M);
+}
+/* ---- 和音の高さを螺旋で決める ---- */
+const idx=()=>run?step:pick; /* 図に出す和音の番号 */
+const hi=v=>{const n=spell(v);return v.map(m=>n[m%12]+(Math.floor(m/12)-1)).join(' ')};
+const from=()=>{const c=S.sg.c,i=idx();return c.length>1&&i>=0?lead(c.at(i-1).v,c[i].v):[]}; /* 先頭の直前は最後の和音 */
+function coil(M){
+  const c=S.sg.c,i=idx();$('coil').hidden=i<0;$('cohint').hidden=i>=0||!c.length;if(i<0)return;
+  const v=c[i].v,n=m=>spell(v)[m%12]+(Math.floor(m/12)-1),L=from(),sum=L.reduce((s,[a,b])=>s+Math.abs(a-b),0);
+  $('coh').textContent=`${i+1}番目の ${label(v)} の高さ`;
+  $('cor').innerHTML=v.map((m,j)=>`<div><b>${n(m)}</b>${[-1,1].map(d=>{const u=lift(v,j,d),t=n(m+12*d),z=u&&Math.round(rough(fr(u)));
+    return`<button data-j="${j}" data-d="${d}" ${u?`aria-label="${n(m)} を1周${d>0?'上げて':'下げて'} ${t} にする。${u.length>1?`ざらつき ${z}`:''}"`:'disabled'}>${d>0?'↑':'↓'} ${u?`${t}<small>${z}</small>`:`<small>${v.includes(m+12*d)?'同じ音あり':'範囲の外'}</small>`}</button>`}).join('')}</div>`).reverse().join('');
+  let t=`いまのざらつきは ${Math.round(rough(fr(v)))}。`;
+  if(L.length)t+=`${i?'1つ前':'並びの最後'}の ${label(c.at(i-1).v)} からは、${sum?`各音を合わせて ${sum}半音動きます。`:'どの音も動きません。'}`;
+  if(S.sg.m&&M[i]<v.at(-1))t+=`旋律の始まり（${n(M[i])}）は、和音のいちばん高い音より低くなります。`;
+  $('cot').textContent=t;$('cw').setAttribute('aria-label',`螺旋の上の ${label(v)}。${hi(v)}`);ask();
+}
+function choose(i){pick=i;aim=S.sg.c[i].at;S.v=[...S.sg.c[i].v];show()}
+function turn(j,d){stopP();const c=S.sg.c,q=c[pick],u=q&&lift(q.v,j,d);if(!u)return;put(c.map((x,i)=>i===pick?{...x,v:u}:x));choose(pick);play()}
+$('sgl').onclick=e=>{const b=e.target.closest('button');if(b){stopP();choose(+b.dataset.i);play()}};
+$('cor').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j,d=+b.dataset.d,v=S.sg.c[idx()].v,m=v[j]+12*d,to=lift(v,j,d);turn(j,d);
+  if(to){const q=[d,-d].map(k=>$('cor').querySelector(`[data-j="${to.indexOf(m)}"][data-d="${k}"]`)).find(x=>x&&!x.disabled);q?.focus({preventScroll:true})}};
+$('sge').innerHTML=EXS.map((e,i)=>`<button data-i="${i}">${e.n}</button>`).join('');
+$('sgm').innerHTML=MEL.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
+$('sgr').onclick=()=>{stopP();rec=!rec;song()};
+$('sgu').onclick=()=>{stopP();S.sg.c=past.pop();pick=Math.min(pick,S.sg.c.length-1);if(pick>=0)choose(pick);else{song();tonnetz()}};
+$('sgx').onclick=()=>{stopP();put([]);pick=-1;song();tonnetz()};
+$('sge').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopP();rec=false;const x=EXS[b.dataset.i];let v=[60,64,67],at=[.5,.29],row=null;
+  put((x.t||x.i).map(k=>{v=x.t?voice(k,v):[...PRE[k].v];const a=locate(v,net.G||lattice(2.5),at,row),z=core(v,a);at=mid(z);row=low(z);return{v,at}}));choose(0)};
+$('sgm').onclick=e=>{const b=e.target.closest('button');if(b){S.sg.m=+b.dataset.i;song()}};
+$('sgb').oninput=()=>{S.sg.b=+$('sgb').value;song()};
+/* 音は少し先の時刻を決めて予約し、画面はその時刻に合わせて変える。速さ、旋律、音色の変更は次の和音から効く */
+function goS(){
+  try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
+  const mb=ac.createGain();mb.gain.value=.6;mb.connect(bus);
+  let i=0,t=ac.currentTime+.15;rec=false;run=true;
+  const bar=()=>{
+    timers=[];const c=S.sg.c.map(q=>q.v),k=i%c.length,q=S.sg.c[k],b=60/S.sg.b,M=tune(c),L=(n,at,len)=>sound([fr([q.v[0],n])[1]],at,Math.max(.6,len),mb);
+    t=Math.max(t,ac.currentTime+.05);const at=t-ac.currentTime-.03;
+    try{sound(fr(q.v),at,4*b,bus);
+      if(S.sg.m===1)L(M[k],at,4*b);
+      if(S.sg.m===2){const f=fill(M[k],M[(k+1)%c.length],q.v);L(M[k],at,2*b);f.forEach((n,j)=>L(n,at+(2+j*2/f.length)*b,2*b/f.length))}
+    }catch(e){}
+    timers.push(setTimeout(()=>{step=k;aim=q.at;S.v=[...q.v];show();ring=performance.now()+4000*b;ask()},at*1000));
+    t+=4*b;i++;timers.push(setTimeout(bar,(t-ac.currentTime)*1000-120));
+  };
+  bar();song();
+}
+$('sgp').onclick=()=>{if(run)stopP();else{stopP();prog();goS()}};
 
 /* ---- 起動 ---- */
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 function start(d){
   if(d&&Array.isArray(d.v)){S={...S,...d};if(!TB[S.tb])S.tb=0;$('cent').value=S.cent}
-  $('tilt').value=S.tilt;show();curve();rc.observe(cv);
+  $('tilt').value=S.tilt;$('sgb').value=S.sg.b;$('tnk').value=S.key;show();curve();VW.forEach(V=>rc.observe(V.cv));
   const rs=new ResizeObserver(()=>{ladder();curve();prog();tonnetz()});rs.observe($('lad'));
   $('kw').scrollLeft=($('keys').offsetWidth-$('kw').clientWidth)*.62;
   document.fonts?.ready.then(ask);
