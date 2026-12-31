@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -39,3 +39,14 @@ test('音色ごとの重なりとぶつかり',()=>{const C=[60,64,67];assert.de
 test('標準以外では和音の順番が変わる',()=>{const ord=(t,ji)=>M.PRE.filter(p=>p.v.length>2).sort((a,b)=>M.rough(M.fr(a.v,ji),t)-M.rough(M.fr(b.v,ji),t)).map(p=>p.n).join(' ');
   for(const ji of [false,true]){assert.equal(ord(0,ji),'F Am C Cdim7 Caug G7');for(const t of [1,2,3])assert.notEqual(ord(t,ji),ord(0,ji))}});
 test('弱いぶつかり',()=>{assert.deepEqual(M.weak([60,67],2),['5-3','7-5']);assert.equal(M.weak([60,64,67]).length,2);assert.equal(M.weak([59,62,65,67]).length,7)});
+const ALL=[...Array(24)].map((_,i)=>[i%12,i>11?1:0]),GRID=M.lattice(2.5); // 幅360pxのときの広さ
+test('トネッツの並び',()=>{const p=M.at(0,0);assert.equal(M.at(1,0),(p+7)%12);assert.equal(M.at(0,1),(p+4)%12);assert.equal(M.at(1,-1),(p+3)%12);
+  assert.deepEqual(new Set(GRID.map(q=>q.p)).size,12)});
+test('隣の三角形へは2音を残して1音だけ動く',()=>{assert.deepEqual(M.moves([0,0]).map(z=>z.t.join()),['0,1','4,1','9,1']);
+  for(const t of ALL)for(const z of M.moves(t)){const a=M.tri(t),b=M.tri(z.t);assert.equal(a.filter(p=>b.includes(p)).length,2);
+    const d=(z.to-z.from+12)%12;assert.ok(Math.min(d,12-d)<=2);assert.ok(M.moves(z.t).some(q=>q.t.join()===t.join()),'来た道を戻れない')}});
+test('三和音の置き方',()=>{assert.deepEqual(M.voice([9,1],[60,64,67]),[60,64,69]);assert.deepEqual(M.voice([5,0],[60,64,69]),[60,65,69]);assert.deepEqual(M.voice([4,1],[60,64,67]),[59,64,67]);
+  for(const t of ALL)for(const v of [[60,64,67],[52,55,60],[64,67,72],[60,67],[]]){const c=M.voice(t,v);assert.equal(c.length,3);assert.ok(c[0]>=48&&c[2]<=72);assert.equal(M.triad(c).join(),t.join())}});
+test('網の上のまとまり',()=>{const sp=(pc,near=[.5,.29])=>{const a=M.place(pc,GRID,near);let n=0;a.forEach((q,i)=>a.slice(i+1).forEach(b=>{if(M.gap(q,b)<1.01)n++}));return n};
+  for(const t of ALL)assert.equal(sp(M.tri(t)),3,`${t} が三角形にならない`);
+  assert.equal(sp([0,4,8]),2);assert.equal(sp([0,3,6,9]),3);assert.equal(sp([11,2,5,7]),4)}); // 直線、直線、三角形＋1音
