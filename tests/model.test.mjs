@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -89,3 +89,20 @@ test('螺旋で1周動かす',()=>{assert.deepEqual(M.lift([60,64,67],1,1),[60,6
 test('高さでざらつきが変わる',()=>{for(const [v,z] of [[[60,64,67],38],[[60,67,76],18],[[48,64,67],27],[[48,52,55],70],[[59,62,65,67],49],[[55,65,71,74],28]])assert.equal(Math.round(M.rough(M.fr(v,false))),z)});
 test('前の和音からの動き',()=>{const n=(a,b)=>M.lead(a,b).reduce((s,[x,y])=>s+Math.abs(x-y),0);
   assert.equal(n([60,64,67],[60,64,69]),2);assert.equal(n([60,64,67],[60,64,67]),0);assert.deepEqual(M.lead([59,62,65,67],[60,64,67]),[[59,60],[65,64],[67,67]]);assert.deepEqual(M.lead([60,65,69],[59,62,65,67]),[[60,59],[60,62],[65,65],[65,67]])});
+test('網を巻いた筒',()=>{
+  const sub=(p,q)=>p.map((x,i)=>x-q[i]),dot=(p,q)=>p.reduce((s,x,i)=>s+x*q[i],0),cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+  const hit=(p,q,[A,B,C])=>{const d=sub(q,p),e1=sub(B,A),e2=sub(C,A),h=cr(d,e2),z=dot(e1,h);if(Math.abs(z)<1e-9)return false;const s=sub(p,A),u=dot(s,h)/z,k=cr(s,e1),v=dot(d,k)/z,x=dot(e2,k)/z,e=1e-6;return u>e&&v>e&&u+v<1-e&&x>e&&x<1-e};
+  const cross=w=>{const P=M.TILES.map(t=>t.map(m=>M.wrap(m,w)));let n=0;P.forEach((a,i)=>P.slice(i+1).forEach((b,j)=>{if(M.TILES[i].filter(m=>M.TILES[i+1+j].includes(m)).length>1)return;
+    const E=(x,y)=>[[0,1],[1,2],[0,2]].some(([k,l])=>hit(x[k],x[l],y));if(E(a,b)||E(b,a))n++}));return n};
+  for(let w=20;w<=80;w++)assert.equal(cross(w/20)===0,w/20>M.UNTIE,`${w/20}周`); // つまみの1目盛りごと。1周はもつれ、UNTIE から4周までは突き抜けない
+  const E={};for(const t of M.TILES)for(const [i,j] of [[0,1],[1,2],[0,2]])(E[t[i]+'-'+t[j]]??=[]).push(t);
+  for(const k in E){const [a,b]=k.split('-').map(Number);assert.ok(E[k].length<=2);if(a>=M.TLO+4&&b<=M.THI-4)assert.equal(E[k].length,2,`${k} に隣がない`)} // 端を除き、どの辺も2枚で分け合う
+  const xz=(m,w)=>{const [x,,z]=M.wrap(m,w);return[x,z].map(n=>Math.round(n*1e6)/1e6+0).join()};
+  for(const [w,n] of [[1,12],[3,4],[4,3]]){assert.equal(new Set([...Array(12)].map((_,i)=>xz(60+i,w))).size,n);assert.equal(xz(60,w),xz(72,w))} // 柱の数と、真上に来るオクターブ
+  assert.equal(xz(60,3),xz(64,3));assert.notEqual(xz(60,3.4),xz(72,3.4));
+  assert.ok(M.wrap(61,3)[1]>M.wrap(60,3)[1]);
+  assert.deepEqual(M.STRIP.map(M.label),['G','Em','C','Am','F','Dm']);
+  M.STRIP.forEach((v,i)=>{assert.deepEqual(M.tile(v),v);if(i)assert.equal(v.filter(m=>M.STRIP[i-1].includes(m)).length,2)});
+  const flat=M.STRIP.flat(),top=Math.max(...flat),low=Math.min(...flat);assert.deepEqual([top,low],[74,50]);assert.equal(xz(top,3),xz(low,3));
+  const way=[74,...M.STRIP.map(v=>v[0])].map(m=>m*90);let sum=0;for(let i=1;i<way.length;i++)sum+=((way[i]-way[i-1]+180)%360+360)%360-180;assert.equal(Math.abs(sum),360); // ちょうど1周
+  assert.deepEqual(M.tile([60,64,69]),[57,60,64]);assert.deepEqual(M.tile([60,67,76]),[60,64,67]);assert.equal(M.tile([60,64,68]),null);assert.equal(M.tile([]),null)});
