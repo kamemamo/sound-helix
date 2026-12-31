@@ -37,7 +37,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #nbt{min-height:3.4em;color:var(--soft)}#nbb[hidden],#nbt[hidden]{display:none}
 .nb .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#nbg{display:contents}#nbg button{border-color:var(--ivory)}#nbg button small{margin-left:8px;font-size:13px;color:var(--soft)}
 .nb select{font:inherit;color:var(--ivory);background:var(--deep);border:1px solid var(--copper);border-radius:6px;min-height:44px;padding:6px 12px;margin-left:10px;max-width:100%}
-.pick{display:grid;gap:10px;margin:4px 0 14px}.pick h2{font-size:clamp(22px,2.6vw,28px)}
+.nb a{color:var(--mint)}.pick{display:grid;gap:10px;margin:4px 0 14px}.pick h2{font-size:clamp(22px,2.6vw,28px)}
 #roots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#roots button{padding:4px 0}
 #kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 #kinds button{border-radius:8px;padding:8px 4px;display:grid;justify-items:center;gap:4px;line-height:1.25}#kinds svg{width:64px;height:64px;overflow:visible}#kinds small{font-size:13px;font-weight:400;opacity:.85}
@@ -80,7 +80,8 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
       <div class="nb"><div><button id="nb" aria-pressed="true">隣の和音を螺旋に重ねる</button></div>
         <div id="nbb" role="group" aria-label="1音だけ動かして移れる和音"></div><p id="nbt"></p>
         <div><label for="hk">進む方向の矢印<select id="hk"></select></label></div>
-        <div class="go" role="group" aria-label="進む先の和音"><span id="nbg"></span></div><p id="nbk" style="color:var(--soft)"></p></div>
+        <div class="go" role="group" aria-label="進む先の和音"><span id="nbg"></span></div><p id="nbk" style="color:var(--soft)"></p>
+        <p style="color:var(--soft)">調の中の働きの分け方はリーマン（出典は「三角形の網」の節）、そこに行き先がない和音の進み方は、プラウト（<a href="https://archive.org/details/cu31924021757285">『Harmony』1903年版</a>、56・85・106・148・166・194ページ）によります。sus2 を sus4 の並べ替えとみるのは、このページでの扱いです。</p></div>
     </div>
     <div class="panel">
       <div class="chips" id="chips"></div>
@@ -433,13 +434,16 @@ const locate=(v,grid,near,row)=>{const t=goals(v,0).t;return place([...new Set(v
 const KIND=[['','長三和音','0,4,7'],['m','短三和音','0,3,7'],['7','属七','0,4,7,10'],['maj7','長七','0,4,7,11'],['m7','短七','0,3,7,10'],['m7♭5','半減七','0,3,6,10'],['dim7','減七','0,3,6,9'],['dim','減三和音','0,3,6'],['aug','増三和音','0,4,8'],['sus4','4度に置き換え','0,5,7'],['sus2','2度に置き換え','0,2,7']];
 /* 根音 r の和音を、根音をいちばん下にして積む。D3〜C5 に収まる（下にするのは、Caug や Cdim7 の名前が根音で決まるため） */
 const build=(r,k)=>k.split(',').map(d=>(r<2?60:48)+r+ +d);
-/* 螺旋に描く行き先。goals() にない和音も、よくある動きを1つは返す。a は矢印の [元, 先] の音名 */
+/* 螺旋に描く行き先。goals() にない和音には、プラウト『Harmony』（1903年版）の規則で補う。a は矢印の [元, 先] の音名。
+   減の和音は、導音の上なら属七か属九の土台を省いた形とみて主和音へ（106、166ページ）。それ以外では、短調で4度上へ進む読み方も並べる（85、194ページ）。
+   増三和音と残りの和音は、根音が4度上がる（85、56、194ページ）。sus4 は4度が3度へ下がる（148ページ）。
+   sus2 の2度が3度へ上がる動きは「まれ」とあるので使わず、同じ音の組の sus4（Csus2＝Gsus4）として扱う */
 function ahead(v,key){
   const c=chord(v);if(!c||key<0)return[];
-  const at=r=>[0,1].map(q=>[r%12,q]).find(z=>role(z,key))||[r%12,0],R=(t,w)=>[{t,w,a:[c.r,t[0]]}],s={'0,5,7':5,'0,2,7':2}[c.k];
-  if(s){const t=at(c.r);return[{t,w:'3度に置き直す',a:[(c.r+s)%12,tri(t)[1]]}]}
-  if(/^0,3,6/.test(c.k))return R(at(c.r+1),'半音上へ');
-  const g=goals(v,key).to;return g.length?g.map(z=>({...z,a:[c.r,z.t[0]]})):R(at(c.r+5),'五度下へ');
+  const at=r=>[0,1].map(q=>[r%12,q]).find(z=>role(z,key))||[r%12,0],R=(t,w)=>({t,w,a:[c.r,t[0]]}),up=t=>R(t,'4度上へ');
+  if(c.k in SUS){const four=c.k==='0,5,7',t=at(c.r+(four?0:7));return[{t,w:'4度が3度へ',a:[(c.r+(four?5:0))%12,tri(t)[1]]}]}
+  if(/^0,3,6/.test(c.k)){const o=[R(at(c.r+1),'半音上へ')];return c.k==='0,3,6,9'||c.r===(key+11)%12?o:[up([(c.r+5)%12,0]),...o]}
+  const g=goals(v,key).to;return g.length?g.map(z=>({...z,a:[c.r,z.t[0]]})):[up(at(c.r+5))];
 }
 /* 矢印の両端の高さ。v の中の元の音から、先の音名へ近い回りで進む。螺旋の下へはみ出すときは上へ回す */
 const course=(v,[a,b])=>{const m=Math.min(...v.filter(n=>n%12===a)),n=m+(b-a+18)%12-6;return[m,n<VLO?n+12:n]};
@@ -661,7 +665,12 @@ $('roots').onclick=$('kinds').onclick=e=>{const b=e.target.closest('button');if(
 function onward(){
   const A=ahead(S.v,S.key),c=chord(S.v),kn=S.key<0?'':KEY[S.key].split('（')[0];$('hk').value=S.key;
   $('nbg').innerHTML=A.map(z=>`<button data-t="${z.t}">${tnm(z.t)}<small>${z.w}</small></button>`).join('');
-  $('nbk').textContent=S.key<0?'調を選ぶと、よくある行き先への矢印が出ます。':!c?'一覧にある和音を選ぶと、矢印が出ます。':`${goals(S.v,S.key).to.length?`矢印は、${kn}でよくある行き先の例です。`:'矢印は、この和音でよくある動きの例です。'}${/^0,[25],7$/.test(c.k)?'置き換えた音が、三和音の音へ動く向きを示します。':'根音が動く向きを示します。'}正解の道ではありません。`;
+  $('nbk').textContent=S.key<0?'調を選ぶと、よくある行き先への矢印が出ます。':!c?'一覧にある和音を選ぶと、矢印が出ます。':(
+    goals(S.v,S.key).to.length?`矢印は、${kn}でよくある行き先の例です。根音が動く向きを示します。`
+    :c.k==='0,5,7'?'矢印は、掛かっている4度が、3度へ下がる向きを示します。'
+    :c.k==='0,2,7'?`${label(S.v)} は ${NN[(c.r+7)%12]}sus4 と同じ音の組です。矢印は、その4度が3度へ下がる向きを示します。`
+    :/^0,3,6/.test(c.k)?`${c.k==='0,3,6'?'属七':'属九'}から土台の音を省いた形とみると、根音は半音上へ進みます。${A.length>1?'短調では、4度上へ進む読み方もあります。':''}`
+    :c.k==='0,4,8'?'増三和音は、根音が4度上がる進み方がよいとされます。':`${kn}に行き先の例がない和音です。根音が4度上がる、しっかりした進み方を示します。`)+'正解の道ではありません。';
 }
 
 /* ---- 倍音のはしご ---- */

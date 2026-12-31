@@ -120,4 +120,7 @@ test('すべての和音が選べて、行き先がある',()=>{const seen=new S
       const g=M.goals(v,key).to;if(g.length)assert.deepEqual(A.map(z=>z.t),g.map(z=>z.t))}}
   assert.equal(seen.size,132);
   const to=(r,k,key=0)=>M.ahead(M.build(r,k),key).map(z=>z.t.join());
-  assert.deepEqual(to(11,'0,3,6'),['0,0']);assert.deepEqual(to(7,'0,4,7,10'),['0,0','9,1']);assert.deepEqual(to(2,'0,5,7'),['2,1']);assert.deepEqual(to(5,'0,3,7'),['10,0'])}); // Bdim→C、G7→C・Am、Dsus4→Dm、Fm→B♭
+  assert.deepEqual(to(11,'0,3,6'),['0,0']);assert.deepEqual(to(7,'0,4,7,10'),['0,0','9,1']);assert.deepEqual(to(2,'0,5,7'),['2,1']);assert.deepEqual(to(5,'0,3,7'),['10,0']); // Bdim→C、G7→C・Am、Dsus4→Dm、Fm→B♭
+  assert.deepEqual(to(0,'0,2,7'),['7,0']);assert.deepEqual(M.ahead(M.build(0,'0,2,7'),0)[0].a,[0,11]); // Csus2＝Gsus4→G。動くのは C→B
+  assert.deepEqual(to(11,'0,3,6,10'),['0,0']);assert.deepEqual(to(2,'0,3,6'),['7,0','3,0']);assert.deepEqual(to(6,'0,3,6,10'),['11,0','7,0']); // 導音の上では主和音だけ。ほかは短調の読み方も
+  assert.deepEqual(to(4,'0,4,8'),['9,1']);assert.deepEqual(to(11,'0,3,6,9'),['0,0'])});
