@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>音の螺旋と心地よさ</title>
-<meta name="claude:search" content="12音の円と周波数の螺旋を1つの立体図に重ね、和音の倍音が重なる所とぶつかる所を示す、音の鳴るページ。鍵盤や和音ボタンで音を選び、図を回し、平均律と純正律、4種の音色を切り替え、2音の間隔を滑らせて聴き比べる。深い赤と象牙色の画面。五度圏、協和曲線、ピッチヘリックス、コード進行の可視化とも呼ばれる。">
+<meta name="claude:search" content="12音の円と周波数の螺旋を1つの立体図に重ね、和音の倍音が重なる所とぶつかる所を示す、音の鳴るページ。「音として見る」と「理論として見る」を切り替え、鍵盤や和音ボタンで音を選び、図を回し、平均律と純正律、4種の音色を切り替え、2音の間隔を滑らせて聴き比べる。深い赤と象牙色の画面。五度圏、協和曲線、ピッチヘリックス、コード進行の可視化とも呼ばれる。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -37,7 +37,12 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #nbt{min-height:3.4em;color:var(--soft)}#nbb[hidden],#nbt[hidden]{display:none}
 .nb .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#nbg{display:contents}#nbg button{border-color:var(--ivory)}#nbg button small{margin-left:8px;font-size:13px;color:var(--soft)}
 .nb select{font:inherit;color:var(--ivory);background:var(--deep);border:1px solid var(--copper);border-radius:6px;min-height:44px;padding:6px 12px;margin-left:10px;max-width:100%}
-.nb a{color:var(--mint)}.pick{display:grid;gap:10px;margin:4px 0 14px}.pick h2{font-size:clamp(22px,2.6vw,28px)}
+.nb a{color:var(--mint)}.fine{font-size:14px;color:var(--soft)}
+.view{display:flex;flex-wrap:wrap;gap:8px}.view button{flex:1 1 140px;border-radius:8px;font-size:17px}.vt{margin:10px 0 4px;min-height:3.4em}
+.hero[data-view="0"] .the,.hero[data-view="1"] .son{display:none}.side{display:grid;gap:14px}.nb.side{gap:10px;margin-top:0}
+.two{align-items:center;font-size:14px}.two button{font-size:16px}
+.part{display:grid;gap:10px;border-top:4px solid var(--copper);padding:16px 0 20px}.part h2{font-size:clamp(32px,4.6vw,48px)}
+.pick{display:grid;gap:10px;margin:4px 0 14px}.pick h2{font-size:clamp(22px,2.6vw,28px)}
 #roots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#roots button{padding:4px 0}
 #kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 #kinds button{border-radius:8px;padding:8px 4px;display:grid;justify-items:center;gap:4px;line-height:1.25}#kinds svg{width:64px;height:64px;overflow:visible}#kinds small{font-size:13px;font-weight:400;opacity:.85}
@@ -67,42 +72,53 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #keys small{font-size:13px;font-weight:400}
 @media(min-width:940px){.stage{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
 </style>
-<section class="band hero"><div class="in">
+<section class="band hero" data-view="0"><div class="in">
   <div><h1>音の螺旋と心地よさ</h1>
-  <p style="margin-top:8px">上から見れば12音の円、横から見れば周波数の坂道です。音を置くと倍音が螺旋に並び、重なった所に緑の輪、ぶつかった所に黄色いギザギザが出ます。</p></div>
+  <p style="margin-top:8px">横から見れば周波数の坂道、真上から見れば12音の円です。この2つは、音そのもの（数学・物理）と、音楽の理論という、別々の見方にあたります。同じ和音を、切り替えて見比べてください。</p></div>
   <div class="stage">
     <div>
-      <canvas id="cv" role="img" aria-label="12音の円の上に立つ周波数の螺旋。選んだ音と倍音の位置を示す"></canvas>
-      <div class="tilt"><label for="tilt">真上：円</label><input id="tilt" type="range" min="0" max="100" value="66"><span>真横：螺旋</span></div>
-      <div class="pick"><h2>図形で和音を選ぶ</h2>
-        <p>根音（土台の音）と種類を選ぶと鳴り、上の螺旋に図形が出ます。根音を変えると、同じ形のまま円を回ります。</p>
-        <div id="roots" role="group" aria-label="根音"></div><div id="kinds" role="group" aria-label="和音の種類"></div><p id="kt" aria-live="polite"></p></div>
-      <div class="nb"><div><button id="nb" aria-pressed="true">隣の和音を螺旋に重ねる</button></div>
-        <div id="nbb" role="group" aria-label="1音だけ動かして移れる和音"></div><p id="nbt"></p>
-        <div><label for="hk">進む方向の矢印<select id="hk"></select></label></div>
-        <div class="go" role="group" aria-label="進む先の和音"><span id="nbg"></span></div><p id="nbk" style="color:var(--soft)"></p>
-        <p style="color:var(--soft)">調の中の働きの分け方はリーマン（出典は「三角形の網」の節）、そこに行き先がない和音の進み方は、プラウト（<a href="https://archive.org/details/cu31924021757285">『Harmony』1903年版</a>、56・85・106・148・166・194ページ）によります。sus2 を sus4 の並べ替えとみるのは、このページでの扱いです。</p></div>
+      <div class="view" role="group" aria-label="見方"><button data-v="0" aria-pressed="true">音として見る</button><button data-v="1" aria-pressed="false">理論として見る</button></div>
+      <p class="son vt">高さは周波数です。選んだ音の倍音が螺旋に並び、重なった所に緑の輪、ぶつかった所に黄色いギザギザが出ます。</p>
+      <p class="the vt">円は12の音名です。和音は図形になり、細い線は1音だけ動く隣の和音、外側の矢印はよくある行き先を示します。</p>
+      <canvas id="cv" role="img" aria-label="周波数の螺旋"></canvas>
+      <div class="tilt"><label for="tilt">真上：円</label><input id="tilt" type="range" min="0" max="100" value="74"><span>真横：螺旋</span></div>
+      <div class="pick"><h2>和音を選ぶ</h2>
+        <p>根音（土台の音）と種類を選ぶと鳴ります。小さな図は、その和音が12音の円の上に作る形です。</p>
+        <div id="roots" role="group" aria-label="根音"></div><div id="kinds" role="group" aria-label="和音の種類"></div>
+        <div class="chips two" role="group" aria-label="2つの音"><span>2つの音</span><span class="chips" id="chips"></span></div></div>
     </div>
     <div class="panel">
-      <div class="chips" id="chips"></div>
       <div class="now"><b id="nm">C</b><span id="rt">4 : 5 : 6</span><button class="go" id="play">鳴らす</button></div>
-      <p id="say"></p>
-      <div class="meter"><div class="row"><span>ざらつき（標準の音色の半音 C–C♯ を100とした計算値）</span><strong id="rv">38</strong></div>
-        <div class="track"><i id="rm"></i></div><div class="row"><span>なめらか</span><span>ざらざら</span></div></div>
-      <div class="cnt"><div><strong id="c1">4組</strong>重なる倍音</div><div><strong id="c2">3組</strong>強くぶつかる倍音</div></div>
-      <div class="opt tbs" role="group" aria-label="音色"></div>
-      <div class="opt"><button id="et" aria-pressed="true">平均律</button><button id="ji" aria-pressed="false">純正律</button><label for="vol">音量<input id="vol" type="range" min="0" max="100" value="60"></label></div>
+      <div class="opt"><label for="vol">音量<input id="vol" type="range" min="0" max="100" value="60"></label></div>
+      <div class="son side">
+        <p id="say"></p>
+        <div class="meter"><div class="row"><span>ざらつき（標準の音色の半音 C–C♯ を100とした計算値）</span><strong id="rv">38</strong></div>
+          <div class="track"><i id="rm"></i></div><div class="row"><span>なめらか</span><span>ざらざら</span></div></div>
+        <div class="cnt"><div><strong id="c1">4組</strong>重なる倍音</div><div><strong id="c2">3組</strong>強くぶつかる倍音</div></div>
+        <div class="opt tbs" role="group" aria-label="音色"></div>
+        <div class="opt" role="group" aria-label="音律"><button id="et" aria-pressed="true">平均律</button><button id="ji" aria-pressed="false">純正律</button></div>
+        <p class="fine">薄緑の花びらは、今の音に1音足すときのなめらかさで、長いほどざらつきが小さくなります。螺旋に描くのはC7（2093 Hz）までで、それより高い倍音は組数に数え、次の図に出します。</p>
+      </div>
+      <div class="the side nb">
+        <p id="kt" aria-live="polite"></p>
+        <div><button id="nb" aria-pressed="true">隣の和音を重ねる</button></div>
+        <div id="nbb" role="group" aria-label="1音だけ動かして移れる和音"></div><p id="nbt"></p>
+        <div><label for="hk">進む方向の矢印<select id="hk"></select></label></div>
+        <div class="go" role="group" aria-label="進む先の和音"><span id="nbg"></span></div><p id="nbk" class="fine"></p>
+        <p class="fine">調の中の働きの分け方はリーマン（出典は「理論」の三角形の網の節）、そこに行き先がない和音の進み方は、プラウト（<a href="https://archive.org/details/cu31924021757285">『Harmony』1903年版</a>、56・85・106・148・166・194ページ）によります。sus2 を sus4 の並べ替えとみるのは、このページでの扱いです。</p>
+      </div>
     </div>
   </div>
   <div class="scroll" id="kw"><div id="keys" role="group" aria-label="鍵盤。押すと音を足す、もう一度押すと外す"></div></div>
-  <p style="font-size:14px;color:var(--soft)">鍵盤か螺旋の点を押すと音を足し引きできます。図は左右にドラッグで回ります。薄緑の花びらは、今の音に1音足すときのなめらかさで、長いほどなじみます。螺旋に描くのはC7（2093 Hz）までで、それより高い倍音は組数に数え、次の図に出します。</p>
+  <p class="fine">鍵盤か螺旋の点を押すと、音を足し引きできます。図は左右にドラッグすると回ります。</p>
 </div></section>
 
 <style>
 .ladder{background:var(--deep)}
 </style>
-<section class="band ladder"><div class="in">
-  <h2>心地よさの正体は、倍音のそろい方</h2>
+<section class="band ladder" id="p-son"><div class="in">
+  <div class="part"><h2>音そのもの</h2><p>ここでは、周波数から計算できることだけを扱います。和音の働きや、調の約束事は使いません。</p></div>
+  <h2>なめらかさの正体は、倍音のそろい方</h2>
   <p>1つの音には、2倍、3倍と整数倍の周波数の音（倍音）が混ざっています。数字は何倍音か、横の位置は周波数です。縦にそろえば溶け合い、少しずれると、その差のぶんだけ音がうなります。黄色いギザギザが濁る組で、線が太いほど強くぶつかっています。<span id="ladt"></span></p>
   <svg id="lad" role="img" aria-label="選んだ音の倍音を周波数の軸に並べた図"></svg>
   <p id="worst"></p>
@@ -126,7 +142,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 <section class="band curve"><div class="in">
   <h2>花びらを開くと、倍音のそろう場所に谷ができる</h2>
   <p>ド（C4）を鳴らしたまま、もう1音を1オクターブの少し上まで滑らせます。線が低いほどなめらか。標準の音では、谷は 3:2 や 4:3 のような小さな整数の比に現れ、12の鍵盤はその谷の近くに並んでいます。</p>
-  <p>谷の場所を決めているのは倍音の並びなので、音色を変えると谷も動きます。音色はページ全体に効き、いちばん上のボタンとも連動します。</p>
+  <p>谷の場所を決めているのは倍音の並びなので、音色を変えると谷も動きます。音色はページ全体に効き、いちばん上の「音として見る」のボタンとも連動します。</p>
   <div class="chips tbs" role="group" aria-label="音色"></div>
   <p id="tbt"></p>
   <div><svg id="cur" role="img" aria-label="音の間隔とざらつきの関係を示す曲線"></svg>
@@ -135,33 +151,8 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
   <p>この見せ方は19世紀からあります。ヘルムホルツは、同じド（C4）にもう1音を重ねて連続的に上げたときのざらつきを、バイオリンの倍音から計算し、山と谷の図にしました（<a href="https://archive.org/details/onsensationsofto00helmrich">『音感覚論』英訳第3版</a>、192〜193ページ、図60）。最初の1オクターブで最も深い谷は、オクターブと五度です。彼はざらつきの式をやや恣意的に選んだと断っていて、このページでは、後の実験をもとにした別の式を使っています。</p>
 </div></section>
 
-<style>
-.shapes{background:var(--felt)}
-#bars{display:grid;gap:4px}
-#bars button{display:grid;grid-template-columns:52px 7.2em minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;border-radius:6px;padding:4px 8px;min-height:60px}
-#bars svg{width:52px;height:52px}
-#bars .bar{display:flex;align-items:center;gap:10px}#bars .bar i{height:22px;border-radius:0 4px 4px 0;background:var(--copper)}
-#bars .sym .bar i{background:var(--yellow)}
-@media(max-width:560px){#bars button{grid-template-columns:44px 5.4em minmax(0,1fr);gap:8px;padding:4px 0}#bars svg{width:44px;height:44px}}
-</style>
-<section class="band shapes"><div class="in">
-  <h2>きれいな図形が、なめらかに響くとは限らない</h2>
-  <p>円の上で完全に対称なのは、正三角形の Caug と正方形の Cdim7（黄色）です。ところが標準の音色では、ざらつきは少し歪んだ三角形の C・Am・F のほうが小さい。円だけでは見えず、螺旋に倍音を重ねると見える違いです。<span id="bart"></span></p>
-  <p style="font-size:14px;color:var(--soft)">長三度の値が高めなのは、2音が近く、基音どうしも少しぶつかるためです。この数値だけで響きの良し悪しは決まりません。棒を押すと、その音が鳴ります。</p>
-  <div id="bars"></div>
-</div></section>
 
-<style>
-.prog{background:var(--deep)}
-</style>
-<section class="band prog"><div class="in">
-  <h2>コード進行は、緊張して、ほどける道のり</h2>
-  <p>高い位置ほどざらつきが大きい和音です。共通の音を残して少しだけ動き、いちど緊張してから戻ると「落ち着いた」と感じやすくなります。</p>
-  <div class="chips" id="pgs"></div>
-  <p id="prt"></p>
-  <svg id="pr" role="img" aria-label="コード進行に沿ったざらつきの変化"></svg>
-  <div><button class="go" id="pp">進行を鳴らす</button></div>
-</div></section>
+
 
 <style>
 .net{background:var(--felt)}
@@ -198,7 +189,8 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 .wind{display:grid;grid-template-columns:auto minmax(0,1fr) 3.6em;gap:12px;align-items:center;width:100%;font-size:14px}
 @media(min-width:860px){#coil,.tube .g{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 </style>
-<section class="band net"><div class="in">
+<section class="band net" id="p-the"><div class="in">
+  <div class="part"><h2>理論</h2><p>ここでは、音名の並びと、音楽の約束事で決まることを扱います。図形や網の形は数学ですが、周波数は使いません。曲の下書きだけは、音の高さを変えると響きも変わるので、ざらつきの数字を添えています。</p></div>
   <h2>三角形の網で見ると、近い和音が隣り合う</h2>
   <p>同じ12の音を、横に五度、右上に長三度、右下に短三度の間隔で並べた「トネッツ」です。上向きの三角形は C のような長三和音、下向きは Am のような短三和音。辺を共有する隣の三角形へは、2つの音を残し、1つの音だけを動かして移れます。三角形を押すと鳴ります。</p>
   <div><label for="tnk" class="key">調の働きを重ねる<select id="tnk"></select></label></div>
@@ -240,6 +232,35 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
     <p style="font-size:14px;color:var(--soft)">明るい面が長三和音、暗い面が短三和音です。面を押すと鳴り、左右になぞると回ります。3周のとき縦に並ぶのは C・E・A♭ のような長三度の積み重ねで、柱は4本です。その代わり、12の音が12の方向に分かれる円ではなくなります。網を螺旋にする考えは Chew の「Spiral Array」（<a href="https://escholarship.org/uc/item/58w8w472">2001年の論文</a>、3ページ目）にあり、4つの音で1周して長三度が真上に来る点も同じです。ただし Chew の図の高さは五度を重ねた回数で、音の高さではありません。</p>
   </div>
   <p style="font-size:14px;color:var(--soft)">緑の輪は、直前の和音にもあった音です。網は上下左右にくり返すので、同じ名前の音が何度も出てきますが、平均律ではどれも同じ音です。ここでの近さは、共通する音の多さと動きの小ささを表します。ざらつきの小ささとは別のもので、隣へ進むのが正しいという意味でもありません。この網のもとになった、五度と長三度で音をつなぐ図は、オイラーが調律の手順を示すために載せました（<a href="https://archive.org/details/bub_gb_aekmN1V98GcC">『新しい音楽理論の試み』1739年</a>、146〜147ページ）。</p>
+</div></section>
+
+<style>
+.shapes{background:var(--deep)}
+#bars{display:grid;gap:4px}
+#bars button{display:grid;grid-template-columns:52px 7.2em minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;border-radius:6px;padding:4px 8px;min-height:60px}
+#bars svg{width:52px;height:52px}
+#bars .bar{display:flex;align-items:center;gap:10px}#bars .bar i{height:22px;border-radius:0 4px 4px 0;background:var(--copper)}
+#bars .sym .bar i{background:var(--yellow)}
+@media(max-width:560px){#bars button{grid-template-columns:44px 5.4em minmax(0,1fr);gap:8px;padding:4px 0}#bars svg{width:44px;height:44px}}
+</style>
+<section class="band shapes" id="p-vs"><div class="in">
+  <div class="part"><h2>2つを突き合わせる</h2><p>音の計算と理論は、一致することも、食い違うこともあります。食い違う所に、どちらか片方だけでは説明できない音楽の面が見えます。</p></div>
+  <h2>きれいな図形が、なめらかに響くとは限らない</h2>
+  <p>円の上で完全に対称なのは、正三角形の Caug と正方形の Cdim7（黄色）です。ところが標準の音色では、ざらつきは少し歪んだ三角形の C・Am・F のほうが小さい。形の対称さは理論の見方、ざらつきは音の見方で、別のものです。<span id="bart"></span></p>
+  <p style="font-size:14px;color:var(--soft)">長三度の値が高めなのは、2音が近く、基音どうしも少しぶつかるためです。この数値だけで響きの良し悪しは決まりません。棒を押すと、その音が鳴ります。</p>
+  <div id="bars"></div>
+</div></section>
+
+<style>
+.prog{background:var(--felt)}
+</style>
+<section class="band prog"><div class="in">
+  <h2>理論で落ち着く和音が、いちばんなめらかとは限らない</h2>
+  <p>高い位置ほど、ざらつきが大きい和音です。和音の下の「主・属・下」は、ハ長調での働きです。標準の音色の平均律では、主へ戻りたくなる「属」の G や G7 がいちばんざらつき、ここは2つの見方が合います。ところが、落ち着く場所とされる C（38）より、途中の Am（36）や F（35）のほうがなめらかです。「落ち着く」は、ざらつきの小ささだけでは説明できません。</p>
+  <div class="chips" id="pgs"></div>
+  <p id="prt"></p>
+  <svg id="pr" role="img" aria-label="コード進行に沿ったざらつきの変化"></svg>
+  <div><button class="go" id="pp">進行を鳴らす</button></div>
 </div></section>
 
 <style>
@@ -298,6 +319,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
   <h2>この図に見えているもの、見えていないもの</h2>
   <div class="g">
     <div><h3>見えている：耳のざらつき</h3><p>近すぎる周波数どうしが起こす濁りです。選んだ音色の倍音をもとに、<a href="https://pubmed.ncbi.nlm.nih.gov/5831012/">PlompとLevelt（1965）</a>の実験をSetharesが数式にしたモデルで、2音ずつの平均を計算しています。</p></div>
+    <div><h3>見えている：音名の並びと働き</h3><p>和音の形、共通する音、長調での働きです。西洋音楽の約束事をもとにしていて、周波数の計算は使っていません。</p></div>
     <div><h3>見えていない：慣れと文化</h3><p>西洋音楽にほとんど触れてこなかったアマゾンの先住民社会、チマネの人々は、協和音と不協和音を同じくらい心地よいと評価しました（<a href="https://pubmed.ncbi.nlm.nih.gov/27409816/">Nature、2016</a>）。</p></div>
     <div><h3>見えていない：流れと期待</h3><p>G7のざらつきは、次のCがあるから魅力になります。リズムも思い出も、実際の楽器の細かな音色も、この数値には入っていません。ざらつきが小さいほど良い音楽、という意味ではありません。</p></div>
   </div>
@@ -329,23 +351,23 @@ const pair=(a,b,t)=>{let r=0;for(const[p,x]of t)for(const[q,y]of t)r+=dis(a*p,x,
 const UNIT=pair(hz(60),hz(61),TB[0].p)/100; /* 単位はどの音色でも標準の半音＝100 */
 const rough=(F,t=S.tb)=>{let r=0,c=0;F.forEach((a,i)=>F.slice(i+1).forEach(b=>{r+=pair(a,b,TB[t].p);c++}));return c?r/c/UNIT:0};
 
-/* t は標準の音色の説明、g はどの音色でも成り立つ説明 */
+/* 音としての説明は t（標準の音色）と g（どの音色でも成り立つ）、理論としての説明は c */
 const PRE=[
- {n:'五度 C–G',g:'標準の音色では、オクターブの次によく溶け合う間隔です。',v:[60,67],r:'2 : 3',t:'ソの2倍音が、ドの3倍音のほぼ真上に乗ります。オクターブの次によく溶け合う間隔です。'},
- {n:'長三度 C–E',g:'2音が近く、もとの音どうしも少しぶつかる間隔です。',v:[60,64],r:'4 : 5',t:'ドの5倍音とミの4倍音は、平均律では約10 Hzずれます。純正律に切り替えると、ぴったり重なります。'},
- {n:'三全音 C–F♯',g:'円のちょうど反対側。円の上では一番遠い間隔です。',v:[60,66],r:'およそ 5 : 7',t:'円のちょうど反対側。円の上では一番遠く、倍音はそろいにくい間隔です。'},
- {n:'半音 C–C♯',g:'円では隣どうし。12音の中でいちばん近い間隔です。',v:[60,61],r:'15 : 16',t:'円では隣どうし。同じ番号の倍音がすべて隣り合い、いちばん濁ります。'},
- {n:'C',g:'ドの上に長三度と完全五度を重ねた和音です。',v:[60,64,67],r:'4 : 5 : 6',t:'3つの音の倍音が、螺旋の少ない場所に集まります。だから明るくまとまって聞こえます。'},
- {n:'Am',g:'Cから動くのはソ→ラだけ。ドとミは同じ場所に残ります。',v:[60,64,69],r:'12 : 15 : 20',t:'Cから動くのはソ→ラだけ。ドとミは同じ場所に残ります。'},
- {n:'F',g:'Amから動くのはミ→ファだけ。ドとラは残ります。',v:[60,65,69],r:'3 : 4 : 5',t:'Amから動くのはミ→ファだけ。ドとラは残ります。'},
- {n:'G7',g:'Cへ戻る直前によく使われる和音です。',v:[59,62,65,67],r:'45 : 54 : 64 : 72',t:'シとファ、ファとソがぶつかります。この濁りが、Cへ戻りたい気持ちを作ります。'},
- {n:'Caug',g:'円では正三角形。どの音から見ても同じ形です。',v:[60,64,68],r:'およそ 16 : 20 : 25',t:'円では正三角形。どの音から見ても同じ形なので、落ち着く先が決まりません。'},
- {n:'Cdim7',g:'円では正方形。どの音から見ても同じ形です。',v:[60,63,66,69],r:'簡単な比にならない',t:'円では正方形。三全音が2組入り、倍音のぶつかりが増えます。'}];
+ {n:'五度 C–G',g:'標準の音色では、オクターブの次によく溶け合う間隔です。',v:[60,67],r:'2 : 3',t:'ソの2倍音が、ドの3倍音のほぼ真上に乗ります。オクターブの次によく溶け合う間隔です。',c:'円では、半音7つ分離れています。'},
+ {n:'長三度 C–E',g:'2音が近く、もとの音どうしも少しぶつかる間隔です。',v:[60,64],r:'4 : 5',t:'ドの5倍音とミの4倍音は、平均律では約10 Hzずれます。純正律に切り替えると、ぴったり重なります。',c:'円では、半音4つ分離れています。'},
+ {n:'三全音 C–F♯',g:'オクターブをちょうど半分にした間隔です。',v:[60,66],r:'およそ 5 : 7',t:'オクターブをちょうど半分にした間隔で、倍音はそろいにくくなります。',c:'円のちょうど反対側で、いちばん遠い間隔です。'},
+ {n:'半音 C–C♯',g:'12音の中でいちばん近い間隔です。',v:[60,61],r:'15 : 16',t:'同じ番号の倍音がすべて隣り合い、いちばん濁ります。',c:'円では隣どうしです。'},
+ {n:'C',g:'ドの上に、長三度と完全五度を置いた形です。',v:[60,64,67],r:'4 : 5 : 6',t:'3つの音の倍音が、螺旋の少ない場所に集まります。',c:''},
+ {n:'Am',g:'ドの上に、長三度と長六度を置いた形です。',v:[60,64,69],r:'12 : 15 : 20',t:'ミの4倍音とラの3倍音が重なります。',c:'C から動くのはソ→ラだけで、ドとミは残ります。'},
+ {n:'F',g:'ドの上に、完全四度と長六度を置いた形です。',v:[60,65,69],r:'3 : 4 : 5',t:'ドの4倍音とファの3倍音が重なります。',c:'Am から動くのはミ→ファだけで、ドとラは残ります。'},
+ {n:'G7',g:'シ・レ・ファ・ソの4音です。',v:[59,62,65,67],r:'45 : 54 : 64 : 72',t:'シとファ、ファとソがぶつかり、強くぶつかる倍音が増えます。',c:'C へ戻る直前によく使われる和音です。'},
+ {n:'Caug',g:'長三度を2つ積んだ形です。',v:[60,64,68],r:'およそ 16 : 20 : 25',t:'重なる倍音より、強くぶつかる倍音のほうが多い和音です。',c:'正三角形なので、どの音から見ても同じ形です。'},
+ {n:'Cdim7',g:'短三度を3つ積んだ形です。',v:[60,63,66,69],r:'簡単な比にならない',t:'三全音が2組入り、強くぶつかる倍音が増えます。',c:'正方形なので、どの音から見ても同じ形です。'}];
 const PG=[{n:'C → Am → F → G7 → C',c:[4,5,6,7,4]},{n:'C → G → Am → F',c:[4,'G',5,6]},{n:'Dm7 → G7 → C',c:['D',7,4]}];
 const EX={G:{n:'G',v:[59,62,67]},D:{n:'Dm7',v:[60,62,65,69]}};
 const ch=x=>typeof x==='number'?PRE[x]:EX[x];
 
-let S={v:[60,64,67],ji:false,pg:0,tilt:66,cent:702,tb:0,key:0,wind:3,nb:true,sg:{c:[],b:90,m:1}};
+let S={v:[60,64,67],ji:false,pg:0,tilt:74,view:0,cent:702,tb:0,key:0,wind:3,nb:true,sg:{c:[],b:90,m:1}};
 const fr=(v,ji=S.ji)=>ji&&v.length?v.map(m=>{const d=m-v[0];return hz(v[0])*JI[d%12]*2**Math.floor(d/12)}):v.map(hz);
 
 /* 和音の名前 */
@@ -506,15 +528,15 @@ function paint(V,now){
   const hy=m=>(m-LO)/12*OCT, on=(m,r=1)=>pr(m,r,hy(m));
   g.clearRect(0,0,W,H);g.lineJoin=g.lineCap='round';
   const path=a=>{g.beginPath();a.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y))};
-  const NB=!coil&&S.nb,circ=NB?[...Array(13)].map((_,i)=>pr(i,1,fy)):[...Array(73)].map((_,i)=>pr(i/6,1,fy)); /* 隣の和音を重ねるときは、半音ごとの点をまっすぐ結んで12角形にする */
+  const NB=!coil&&S.view===1,son=!NB,circ=NB?[...Array(13)].map((_,i)=>pr(i,1,fy)):[...Array(73)].map((_,i)=>pr(i/6,1,fy)); /* NB は理論の見方。半音ごとの点をまっすぐ結んで12角形にする。son は音の見方と coil で、倍音を描く */
   /* 床：音名の円 */
   path([...Array(73)].map((_,i)=>pr(i/6,1.36,fy)));g.fillStyle='#3a0813';g.fill();
   path(circ);g.strokeStyle='#e8a077';g.lineWidth=1.5;g.stroke();
   const sel=S.v.map((m,i)=>({m,q:69+12*Math.log2(fr(S.v)[i]/440)}));
   const pcs=[...new Set(S.v.map(m=>m%12))].sort((a,b)=>a-b);
-  const T=NB&&triad(S.v),nx=T?moves(T):[],back=T&&net.was?flipOf(net.was.pc,tri(T)):null;
+  const T=NB&&S.nb&&triad(S.v),nx=T?moves(T):[],back=T&&net.was?flipOf(net.was.pc,tri(T)):null;
   if(back){path([pr(back.axis,1,fy),pr(back.axis+6,1,fy)]);g.setLineDash([3,6]);g.strokeStyle='#f0c9b4';g.lineWidth=1.5;g.stroke();g.setLineDash([])}
-  if(pcs.length>1){path(pcs.map(p=>pr(p,1,fy)));g.closePath();g.fillStyle=`rgba(255,243,223,${NB?.1:.2})`;g.fill();g.strokeStyle='#fff3df';g.lineWidth=NB?1.2:2;g.stroke()}
+  if((NB||coil)&&pcs.length>1){path(pcs.map(p=>pr(p,1,fy)));g.closePath();g.fillStyle=`rgba(255,243,223,${NB?.1:.2})`;g.fill();g.strokeStyle='#fff3df';g.lineWidth=NB?1.2:2;g.stroke()}
   g.textAlign='center';g.textBaseline='middle';
   const na=Math.min(1,Math.max(0,(se-.12)*4));
   for(let i=0;i<12;i++){const p=pr(i,1,fy),o=pcs.includes(i);g.fillStyle=o?'#fff3df':'#e8a077';g.beginPath();g.arc(p.x,p.y,o?4:2.5,0,TAU);g.fill()}
@@ -528,12 +550,12 @@ function paint(V,now){
   const aa=Math.max(0,(ce-.45)/.55);
   if(aa>0){g.globalAlpha=aa;g.textAlign='left';g.font='400 13px '+FONT;
     for(let m=LO;m<=HI;m+=12){const y=cy-(hy(m)-yc)*ce*s;g.strokeStyle='rgba(240,201,180,.35)';g.lineWidth=1;g.setLineDash([2,5]);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.setLineDash([]);
-      g.fillStyle='#f0c9b4';g.fillText(nm(m)+'　'+Math.round(hz(m))+(W<480?'':' Hz'),0,y-10)}
+      g.fillStyle='#f0c9b4';g.fillText(nm(m)+(NB?'':'　'+Math.round(hz(m))+(W<480?'':' Hz')),0,y-10)}
     g.globalAlpha=1}
   /* 立体の部品を奥から */
   const it=[];
   const st=NB?1:.5;for(let m=LO;m<HI;m+=st){const a=on(m),b=on(m+st),f=(a.z*ce+1)/2;it.push([a.d,()=>{g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle=`rgba(232,160,119,${.38+.62*f})`;g.lineWidth=2+3*f;g.stroke()}])}
-  if(!coil)for(let i=0;i<PET.length-1;i++){const p=PET[i],q=PET[i+1],a=on(p.m,1.03),b=on(q.m,1.03),c=on(q.m,1.03+.5*q.c**1.3),d=on(p.m,1.03+.5*p.c**1.3);
+  if(!coil&&son)for(let i=0;i<PET.length-1;i++){const p=PET[i],q=PET[i+1],a=on(p.m,1.03),b=on(q.m,1.03),c=on(q.m,1.03+.5*q.c**1.3),d=on(p.m,1.03+.5*p.c**1.3);
     it.push([a.d-.01,()=>{path([a,b,c,d]);g.closePath();g.fillStyle=`rgba(140,242,208,${.16+.5*p.c})`;g.fill();g.beginPath();g.moveTo(d.x,d.y);g.lineTo(c.x,c.y);g.strokeStyle='rgba(140,242,208,.75)';g.lineWidth=1.3;g.stroke()}])}
   /* 螺旋の頂点を結ぶ多角形。辺は細かく分け、螺旋の線との前後を保つ */
   const face=(Q,c,f,w)=>{const C=Q.reduce((a,p)=>a+p.d,0)/Q.length;if(Q.length>2)it.push([C-.03,()=>{path(Q);g.closePath();g.fillStyle=`rgba(${c},${f})`;g.fill()}]);
@@ -549,7 +571,7 @@ function paint(V,now){
     if(S.v.length>1)face((slide?slide.v.map((m,i)=>{const x=m+(S.v[i]-m)*e,n=Math.floor(x),a=on(n),b=on(n+1),f=x-n;return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,d:a.d+(b.d-a.d)*f}}):byName(S.v).map(m=>on(tone.get(m)))),'255,243,223',.24,3)}
   /* 進む方向の矢印。螺旋の外側を、線に沿って回る。解決は太く描く */
   const heads=[];
-  if(!coil&&!slide)ahead(S.v,S.key).forEach((z,i)=>{const [a,b]=course(S.v,z.a),r=1.45+.11*i,n=Math.max(4,Math.abs(b-a)*3),A=[...Array(n+1)].map((_,j)=>on(a+(b-a)*j/n,r)),w=z.go?5:2.5,c='#fff3df';
+  if(NB&&!slide)ahead(S.v,S.key).forEach((z,i)=>{const [a,b]=course(S.v,z.a),r=1.45+.11*i,n=Math.max(4,Math.abs(b-a)*3),A=[...Array(n+1)].map((_,j)=>on(a+(b-a)*j/n,r)),w=z.go?5:2.5,c='#fff3df';
     for(let j=0;j<n;j++)it.push([(A[j].d+A[j+1].d)/2+.02,()=>{path([A[j],A[j+1]]);g.strokeStyle=c;g.lineWidth=w;g.stroke()}]);
     const e=A[n],q=A[n-2],h=Math.atan2(e.y-q.y,e.x-q.x),l=z.go?15:11;
     it.push([e.d+.07,()=>{path([-.5,0,.5].map(d=>d?{x:e.x-l*Math.cos(h+d),y:e.y-l*Math.sin(h+d)}:e));g.strokeStyle=c;g.lineWidth=w;g.stroke();g.beginPath();g.arc(A[0].x,A[0].y,w,0,TAU);g.fillStyle=c;g.fill()}]);
@@ -564,12 +586,12 @@ function paint(V,now){
       it.push([q.d+.06,()=>{g.setLineDash([3,4]);g.strokeStyle='#fff3df';g.lineWidth=1.6;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(q.x,q.y);g.stroke();g.setLineDash([]);g.beginPath();g.arc(q.x,q.y,11,0,TAU);g.fillStyle='#5b1020';g.fill();g.lineWidth=2;g.stroke();
         g.beginPath();g.moveTo(q.x-4,q.y+2*d);g.lineTo(q.x,q.y-2.5*d);g.lineTo(q.x+4,q.y+2*d);g.stroke()}])}))}
   const live=now<ring;
-  for(const x of [...WEAK,...BAD]){if(Math.max(x.a.m,x.b.m)>HI)continue;const wd=.08*big(x.d),lo=Math.min(x.a.m,x.b.m),hi=Math.max(x.a.m,x.b.m),n=10,md=on((lo+hi)/2);
+  if(son)for(const x of [...WEAK,...BAD]){if(Math.max(x.a.m,x.b.m)>HI)continue;const wd=.08*big(x.d),lo=Math.min(x.a.m,x.b.m),hi=Math.max(x.a.m,x.b.m),n=10,md=on((lo+hi)/2);
     it.push([md.d+.03,()=>{path([...Array(n+1)].map((_,i)=>{const t=i/n,w=(i%2?1:-1)*(i%n?1:0)*(live?wd*(1+.6*Math.sin(now/45+x.d*9)):wd);const m=lo+(hi-lo)*t;return pr(m,1+w,hy(m)+w*.5)}));g.strokeStyle='#ffd54a';g.lineWidth=thick(x.d);g.stroke()}])}
-  for(const p of P){if(p.k===1||p.m>HI)continue;const q=on(p.m);it.push([q.d+.04,()=>{g.beginPath();g.arc(q.x,q.y,5.5-(p.i+1)*.35,0,TAU);g.fillStyle='#fff3df';g.fill();g.strokeStyle='#5b1020';g.lineWidth=1.5;g.stroke()}])}
-  for(const h of HIT){const m=(h.a.m+h.b.m)/2;if(m>HI)continue;const q=on(m);it.push([q.d+.05,()=>{const r=11+(live?1.6*Math.sin(now/260):0);g.beginPath();g.arc(q.x,q.y,r+4,0,TAU);g.fillStyle='rgba(140,242,208,.22)';g.fill();g.beginPath();g.arc(q.x,q.y,r,0,TAU);g.strokeStyle='#8cf2d0';g.lineWidth=3;g.stroke()}])}
+  if(son)for(const p of P){if(p.k===1||p.m>HI)continue;const q=on(p.m);it.push([q.d+.04,()=>{g.beginPath();g.arc(q.x,q.y,5.5-(p.i+1)*.35,0,TAU);g.fillStyle='#fff3df';g.fill();g.strokeStyle='#5b1020';g.lineWidth=1.5;g.stroke()}])}
+  if(son)for(const h of HIT){const m=(h.a.m+h.b.m)/2;if(m>HI)continue;const q=on(m);it.push([q.d+.05,()=>{const r=11+(live?1.6*Math.sin(now/260):0);g.beginPath();g.arc(q.x,q.y,r+4,0,TAU);g.fillStyle='rgba(140,242,208,.22)';g.fill();g.beginPath();g.arc(q.x,q.y,r,0,TAU);g.strokeStyle='#8cf2d0';g.lineWidth=3;g.stroke()}])}
   const lab=[];
-  sel.forEach(({m,q},i)=>{const p=on(q);lab.push({x:p.x,y:p.y,t:nm(m)+'　'+fr(S.v)[i].toFixed(1)+' Hz'});it.push([p.d+.08,()=>{g.beginPath();g.arc(p.x,p.y,9,0,TAU);g.fillStyle='#fff3df';g.fill();g.strokeStyle='#3a0813';g.lineWidth=2.5;g.stroke()}])});
+  sel.forEach(({m,q},i)=>{const p=on(q);if(!NB||!over)lab.push({x:p.x,y:p.y,t:nm(m)+(NB?'':'　'+fr(S.v)[i].toFixed(1)+' Hz')});it.push([p.d+.08,()=>{g.beginPath();g.arc(p.x,p.y,9,0,TAU);g.fillStyle='#fff3df';g.fill();g.strokeStyle='#3a0813';g.lineWidth=2.5;g.stroke()}])});
   it.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
   if(over)names();
   else{g.font='700 13px '+FONT;g.textAlign='center';const put=[];for(const z of tags.sort((a,b)=>a.y-b.y)){const w=g.measureText(z.t).width+10,l=z.x<cx?-1:1,x=z.x+l*(w/2+9);let y=z.y+13;for(const o of put)if(Math.abs(o.x-x)<(o.w+w)/2+2&&y<o.y+20)y=o.y+20;put.push({x,y,w});g.fillStyle='rgba(58,8,19,.85)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,4);g.fill();g.fillStyle='#e8a077';g.fillText(z.t,x,y+1)}}
@@ -589,12 +611,19 @@ const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
 const rc=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);for(const V of VW){V.W=V.cv.clientWidth;V.H=V.cv.clientHeight;V.cv.width=V.W*d;V.cv.height=V.H*d;V.g.setTransform(d,0,0,d,0,0)}draw()});
 let dn=null;
 for(const V of VW){const cv=V.cv,hit=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return V.dots.map(d=>({...d,r:Math.hypot(d.x-x,d.y-y)})).filter(d=>d.r<20).sort((a,b)=>a.r-b.r||b.d-a.d)[0]};
-  cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,yaw:V.yaw,t:V.tilt??S.tilt,mv:0};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointerdown',e=>{cancelAnimationFrame(gl);dn={x:e.clientX,y:e.clientY,yaw:V.yaw,t:V.tilt??S.tilt,mv:0};cv.setPointerCapture(e.pointerId)});
   cv.addEventListener('pointermove',e=>{if(!dn){if(V.coil)cv.style.cursor=hit(e)?'pointer':'';return}const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.mv=Math.max(dn.mv,Math.hypot(dx,dy));if(dn.mv<5)return;
-    V.yaw=dn.yaw-dx*.008;if(e.pointerType==='mouse'){const t=Math.max(0,Math.min(100,dn.t-dy*.25));if(V.coil)V.tilt=t;else{S.tilt=t;$('tilt').value=t}}ask()});
+    V.yaw=dn.yaw-dx*.008;if(e.pointerType==='mouse'){const t=Math.max(0,Math.min(100,dn.t-dy*.25));if(V.coil)V.tilt=t;else{S.tilt=TV[S.view]=t;$('tilt').value=t}}ask()});
   cv.addEventListener('pointerup',e=>{const c=dn&&dn.mv<5&&hit(e);dn=null;if(c)V.coil?turn(c.j,c.k):flip(c.m)});
   cv.addEventListener('pointercancel',()=>dn=null)}
-$('tilt').addEventListener('input',e=>{S.tilt=+e.target.value;ask()});
+$('tilt').addEventListener('input',e=>{cancelAnimationFrame(gl);S.tilt=TV[S.view]=+e.target.value;ask()});
+/* 見方の切り替え。音は横から、理論は真上から。傾きは見方ごとに覚える */
+const TV=[74,0];let gl=0;
+function glide(to,wait=0,ms=700){cancelAnimationFrame(gl);const put=v=>{S.tilt=v;$('tilt').value=v;ask()};if(calm){put(to);return}
+  const a=S.tilt,t0=performance.now()+wait,f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));put(a+(to-a)*u*u*(3-2*u));if(u<1)gl=requestAnimationFrame(f)};gl=requestAnimationFrame(f)}
+function face2(){const h=document.querySelector('.hero');h.dataset.view=S.view;h.querySelectorAll('.view button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.view));
+  $('cv').setAttribute('aria-label',S.view?'真上から見た12音の円。選んだ和音の図形と、隣の和音、よくある行き先の矢印を示す':'周波数の螺旋。選んだ音と倍音の位置、重なりとぶつかりを示す')}
+document.querySelector('.view').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===S.view)return;S.view=+b.dataset.v;slide=null;face2();show();glide(TV[S.view])};
 
 /* ---- 音 ---- */
 let ac,out,held=null,timers=[],bus=null; /* bus は進行の音だけを通す音量。止めるときに下げる */
@@ -612,7 +641,7 @@ $('vol').addEventListener('input',()=>{if(ac)out.gain.value=($('vol').value/100)
 $('play').onclick=()=>{if(run)stopP();play()};
 
 /* ---- 盤面 ---- */
-$('chips').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
+$('chips').innerHTML=PRE.slice(0,4).map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){stopP();S.v=[...PRE[b.dataset.i].v];show();note();play()}};
 {let w=0,h='';for(let m=48;m<=72;m++){const b=[1,3,6,8,10].includes(m%12);
   h+=b?`<button class="b" data-m="${m}" aria-label="${nm(m)}" style="left:${w/15*100}%"></button>`:`<button class="w" data-m="${m}">${nm(m)}<small>${Math.round(hz(m))}</small></button>`;if(!b)w++}
@@ -634,12 +663,12 @@ function show(){
   document.querySelectorAll('#chips button').forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i]===p));
   document.querySelectorAll('#keys button').forEach(b=>{b.setAttribute('aria-pressed',S.v.includes(+b.dataset.m));if(b.className==='b')b.setAttribute('aria-label',nm(+b.dataset.m))});
   $('et').setAttribute('aria-pressed',!S.ji);$('ji').setAttribute('aria-pressed',S.ji);
-  $('nm').textContent=label(S.v);$('rt').textContent=p?p.r:S.v.map(nm).join('・');
+  $('nm').textContent=label(S.v);$('rt').textContent=p&&!S.view?p.r:S.v.map(nm).join('・');
   $('say').textContent=talk(p,r);TBS.forEach(d=>d.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tb)));
   $('rv').textContent=S.v.length>1?Math.round(r):'–';$('rm').style.left=Math.min(100,r)+'%';
   $('c1').textContent=HIT.length+'組';$('c2').textContent=BAD.length+'組';
   if(!run&&S.sg.c[pick]?.v.join()!==k)pick=-1; /* 並びと別の和音に変わったら、高さを決める図を閉じる */
-  ladder();bars();const k0=net.k;prog();tonnetz();if(net.k!==k0)slide=S.nb&&!calm&&pv.length===3&&S.v.length===3&&S.v.filter((m,i)=>m!==pv[i]).length===1&&S.v.every((m,i)=>Math.abs(m-pv[i])<=2)?{v:pv,t:performance.now()}:null;pv=[...S.v];
+  ladder();bars();const k0=net.k;prog();tonnetz();if(net.k!==k0)slide=S.view===1&&!calm&&pv.length===3&&S.v.length===3&&S.v.filter((m,i)=>m!==pv[i]).length===1&&S.v.every((m,i)=>Math.abs(m-pv[i])<=2)?{v:pv,t:performance.now()}:null;pv=[...S.v];
   beside();onward();picker();face();song();draw();
 }
 
@@ -647,7 +676,7 @@ function show(){
 function beside(){
   const T=triad(S.v),b=T&&net.was&&flipOf(net.was.pc,tri(T)),n=p=>SP[p];$('nb').setAttribute('aria-pressed',S.nb);$('nbb').hidden=$('nbt').hidden=!S.nb;
   $('nbb').innerHTML=T?moves(T).map(z=>`<button data-t="${z.t}">${tnm(z.t)}<small>${n(z.from)}→${spell(tri(z.t))[z.to]}</small></button>`).join(''):'';
-  $('nbt').textContent=!T?'三和音を選ぶと、1音だけ動かして移れる3つの和音が、螺旋に重なります。':b?`${net.was.n} の三角形から ${b.keep.map(n).join(' と ')} が残り、角が1つだけ ${n(b.from)} から ${n(b.to)} へ動きました。真上から見ると、2つは点線を鏡にした左右反対の形です。`:'三角形は、螺旋の上の音どうしを結んだものです。細い線は、1音だけ動かして移れる3つの和音です。真上から見ると、床の12角形の図形と重なります。';
+  $('nbt').textContent=!T?'三和音を選ぶと、1音だけ動かして移れる3つの和音が重なります。':b?`${net.was.n} の三角形から ${b.keep.map(n).join(' と ')} が残り、角が1つだけ ${n(b.from)} から ${n(b.to)} へ動きました。真上から見ると、2つは点線を鏡にした左右反対の形です。`:'細い線の三角形は、1音だけ動かして移れる3つの和音です。どれも、いまの和音と1辺を共有しています。傾けると、螺旋の上の音どうしを結んでいるのが分かります。';
 }
 
 /* 図形で選ぶ和音。いまの和音の根音と種類を覚えておき、片方だけ変えられるようにする */
@@ -658,7 +687,8 @@ function picker(){
   const c=chord(S.v);if(c)own=c;
   $('roots').innerHTML=NN.map((n,i)=>`<button data-r="${i}" aria-pressed="${!!c&&i===c.r}">${n}</button>`).join('');
   $('kinds').innerHTML=KIND.map(([n,t,k])=>`<button data-k="${k}" aria-pressed="${!!c&&k===c.k}">${shape(own.r,k)}<span>${NN[own.r]+n}</span><small>${t}</small></button>`).join('');
-  $('kt').textContent=c?`${label(S.v)} は、${NN[c.r]} の上に${c.k.split(',').slice(1).map(d=>IV[+d]).join('・')}を置いた、${c.k.split(',').length===3?'三角形':'四角形'}です。大きい点が根音です。`:'いまの音の組は、この一覧の和音にあたりません。';
+  const p=PRE.find(x=>x.v.join()===S.v.join()),x=p?p.c:'';
+  $('kt').textContent=c?`${label(S.v)} は、${NN[c.r]} の上に${c.k.split(',').slice(1).map(d=>IV[+d]).join('・')}を置いた、${c.k.split(',').length===3?'三角形':'四角形'}です。${x}`:S.v.length===2?`2つの音は、円の上で1本の線になります。${x}`:S.v.length?'いまの音の組は、この一覧の和音にあたりません。':'音を選ぶと、円の上に形ができます。';
 }
 $('roots').onclick=$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const box=b.parentElement,i=[...box.children].indexOf(b);stopP();S.v=build(b.dataset.r?+b.dataset.r:own.r,b.dataset.k||own.k);show();note();play();box.children[i].focus({preventScroll:true})};
 /* 進む先のボタンと説明 */
@@ -746,13 +776,13 @@ $('pgs').onclick=e=>{const b=e.target.closest('button');if(b){stopP();S.pg=+b.da
 let lit=-1;
 function prog(){
   document.querySelectorAll('#pgs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.pg));
-  const el=$('pr'),w=el.clientWidth;if(!w)return;const cs=PG[S.pg].c.map(ch),n=cs.length,r=Math.min(46,w/n/2-9),h=300+r*1.2;el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const R=cs.map(c=>rough(fr(c.v))),lo=Math.min(...R),hi=Math.max(...R),nr=z=>`${cs[R.indexOf(z)].n}（${Math.round(z)}）`,st=w/n,x=i=>st*(i+.5),y=z=>r+34+(hi-z)/(hi-lo||1)*(h-2*r-120);let o='';
+  const el=$('pr'),w=el.clientWidth;if(!w)return;const cs=PG[S.pg].c.map(ch),n=cs.length,r=Math.min(46,w/n/2-9),h=324+r*1.2;el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const R=cs.map(c=>rough(fr(c.v))),lo=Math.min(...R),hi=Math.max(...R),nr=z=>`${cs[R.indexOf(z)].n}（${Math.round(z)}）`,st=w/n,x=i=>st*(i+.5),y=z=>r+34+(hi-z)/(hi-lo||1)*(h-2*r-144);let o='';
   $('prt').textContent=`音色「${TB[S.tb].n}」でいちばんざらつくのは ${nr(hi)}、いちばんなめらかなのは ${nr(lo)}。縦の位置は、この進行の中だけの大小です。`;
   o+=`<path d="M${R.map((z,i)=>x(i)+' '+y(z)).join('L')}" fill="none" stroke="#e8a077" stroke-width="3"/>`;
   cs.forEach((c,i)=>{const s=lit===i,Y=y(R[i]);
-    if(i){const k=c.v.filter(m=>cs[i-1].v.includes(m)).length,mx=(x(i-1)+x(i))/2,my=(y(R[i-1])+Y)/2;o+=w<520?`<text x="${x(i)}" y="${Y+r+68}" text-anchor="middle" font-size="13" fill="#8cf2d0">共通${k}音</text>`:`<text x="${mx}" y="${my-12}" text-anchor="middle" font-size="13" fill="#8cf2d0" stroke="#3a0813" stroke-width="6" paint-order="stroke">共通${k}音</text>`}
-    o+=`<g transform="translate(${x(i)} ${Y})">${s?`<circle r="${r+7}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}${mini(c.v,r)}<text y="${r+30}" text-anchor="middle" font-size="22" font-weight="700" fill="${s?'#8cf2d0':'#fff3df'}">${c.n}</text><text y="${r+50}" text-anchor="middle" font-size="14" fill="#f0c9b4">${w<520?'':'ざらつき '}${Math.round(R[i])}</text></g>`});
+    if(i){const k=c.v.filter(m=>cs[i-1].v.includes(m)).length,mx=(x(i-1)+x(i))/2,my=(y(R[i-1])+Y)/2;o+=w<520?`<text x="${x(i)}" y="${Y+r+68}" text-anchor="middle" font-size="13" fill="#8cf2d0">共通${k}音</text>`:`<text x="${mx}" y="${my-12}" text-anchor="middle" font-size="13" fill="#8cf2d0" stroke="#5b1020" stroke-width="6" paint-order="stroke">共通${k}音</text>`}
+    o+=`<g transform="translate(${x(i)} ${Y})">${s?`<circle r="${r+7}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}${mini(c.v,r)}<text y="${r+30}" text-anchor="middle" font-size="22" font-weight="700" fill="${s?'#8cf2d0':'#fff3df'}">${c.n}</text><text y="${r+50}" text-anchor="middle" font-size="14" fill="#f0c9b4">${w<520?'':'ざらつき '}${Math.round(R[i])}</text><text y="${r+(w<520?86:70)}" text-anchor="middle" font-size="14" fill="#fff3df">${(o=>o?o[0]+(o[1]?'の仲間':''):'')(goals(c.v,0).o)}</text></g>`});
   el.innerHTML=o;
 }
 function stopP(){timers.forEach(clearTimeout);timers=[];lit=-1;if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.04);bus=null}$('pp').textContent='進行を鳴らす';walk=false;$('tup').textContent='ハ長調の帯をたどる';if(run){run=false;pick=step;step=-1;song()}}
@@ -933,11 +963,11 @@ $('sgp').onclick=()=>{if(run)stopP();else{stopP();prog();goS()}};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 function start(d){
   if(d&&Array.isArray(d.v)){S={...S,...d};if(!TB[S.tb])S.tb=0;$('cent').value=S.cent}
-  $('tilt').value=S.tilt;$('sgb').value=S.sg.b;$('tnk').value=S.key;show();curve();VW.forEach(V=>rc.observe(V.cv));
+  face2();$('tilt').value=S.tilt;$('sgb').value=S.sg.b;$('tnk').value=S.key;show();curve();VW.forEach(V=>rc.observe(V.cv));
   const rs=new ResizeObserver(()=>{ladder();curve();prog();tonnetz();tube()});rs.observe($('lad'));
   $('kw').scrollLeft=($('keys').offsetWidth-$('kw').clientWidth)*.62;
   document.fonts?.ready.then(ask);
-  if(!calm&&!(d&&d.v)){const t0=performance.now(),z=S.tilt;const f=t=>{const u=Math.min(1,Math.max(0,(t-t0-500)/1500)),q=u*u*(3-2*u);if(dn||+$('tilt').value!==Math.round(S.tilt)&&u>0&&u<1&&document.activeElement===$('tilt'))return;S.tilt=z*q;$('tilt').value=S.tilt;ask();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  if(d&&d.v)TV[S.view]=S.tilt;else if(!calm){const z=S.tilt;S.tilt=0;glide(z,500,1500)}
 }
 h?.ready?h.ready(start):start(h?.data);
 }

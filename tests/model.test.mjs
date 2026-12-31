@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{PG,ch,KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -124,3 +124,8 @@ test('すべての和音が選べて、行き先がある',()=>{const seen=new S
   assert.deepEqual(to(0,'0,2,7'),['7,0']);assert.deepEqual(M.ahead(M.build(0,'0,2,7'),0)[0].a,[0,11]); // Csus2＝Gsus4→G。動くのは C→B
   assert.deepEqual(to(11,'0,3,6,10'),['0,0']);assert.deepEqual(to(2,'0,3,6'),['7,0','3,0']);assert.deepEqual(to(6,'0,3,6,10'),['11,0','7,0']); // 導音の上では主和音だけ。ほかは短調の読み方も
   assert.deepEqual(to(4,'0,4,8'),['9,1']);assert.deepEqual(to(11,'0,3,6,9'),['0,0'])});
+test('働きとざらつきの突き合わせ',()=>{const z=v=>M.rough(M.fr(v,false)),c=n=>M.PRE.find(p=>p.n===n).v;
+  for(const g of M.PG){const cs=g.c.map(M.ch),hi=cs.reduce((a,b)=>z(b.v)>z(a.v)?b:a);assert.equal(M.goals(hi.v,0).o[0],'属',g.n)}
+  assert.deepEqual(['C','Am','F'].map(n=>Math.round(z(c(n)))),[38,36,35])});
+test('ページは音、理論、突き合わせの順に並ぶ',()=>{const at=['hero"','ladder"','curve"','net"','shapes"','prog"','hist"','lim"'].map(k=>html.indexOf('<section class="band '+k));
+  assert.ok(at.every((x,i)=>x>0&&(!i||x>at[i-1])),at.join())});
