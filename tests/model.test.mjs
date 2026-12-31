@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]}}`)(()=>({matches:true}));
+return{TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -38,3 +38,4 @@ test('音色ごとのざらつき',()=>{for(const t of [1,2,3])M.PRE.forEach((p,
 test('音色ごとの重なりとぶつかり',()=>{const C=[60,64,67];assert.deepEqual([0,1,2,3].map(t=>M.count(C,t)),[[4,5],[0,2],[0,6],[1,7]])});
 test('標準以外では和音の順番が変わる',()=>{const ord=(t,ji)=>M.PRE.filter(p=>p.v.length>2).sort((a,b)=>M.rough(M.fr(a.v,ji),t)-M.rough(M.fr(b.v,ji),t)).map(p=>p.n).join(' ');
   for(const ji of [false,true]){assert.equal(ord(0,ji),'F Am C Cdim7 Caug G7');for(const t of [1,2,3])assert.notEqual(ord(t,ji),ord(0,ji))}});
+test('弱いぶつかり',()=>{assert.deepEqual(M.weak([60,67],2),['5-3','7-5']);assert.equal(M.weak([60,64,67]).length,2);assert.equal(M.weak([59,62,65,67]).length,7)});
