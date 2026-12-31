@@ -94,7 +94,9 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 .curve{background:var(--ivory);color:#3a0813}
 .curve button{border-color:#7a2436}.curve button:hover{background:#f6dcc4}.curve button.go{background:#0b6b50;border-color:#0b6b50;color:#fff}.curve button.go:hover{background:#095a43}
 .curve button.go[aria-pressed=true]{background:#3a0813;border-color:#3a0813}
+.curve .chips button[aria-pressed=true]{background:#3a0813;border-color:#3a0813;color:var(--ivory)}
 .curve input{accent-color:#0b6b50}
+#tbt{min-height:3.4em}
 .curve .read{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
 .curve .read b{font:400 32px/1.2 "Zen Antique",serif}
 #cent{-webkit-appearance:none;appearance:none}
@@ -105,9 +107,12 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 </style>
 <section class="band curve"><div class="in">
   <h2>花びらを開くと、簡単な比の場所に谷ができる</h2>
-  <p>ド（C4）を鳴らしたまま、もう1音を1オクターブ滑らせます。線が低いほどなめらか。谷は 3:2 や 4:3 のような小さな整数の比に現れ、12の鍵盤はその谷の近くに並んでいます。</p>
+  <p>ド（C4）を鳴らしたまま、もう1音を1オクターブの少し上まで滑らせます。線が低いほどなめらか。標準の音では、谷は 3:2 や 4:3 のような小さな整数の比に現れ、12の鍵盤はその谷の近くに並んでいます。</p>
+  <p>谷の場所を決めているのは倍音の並びなので、音色を変えると谷も動きます。ここで選んだ音色は、この曲線と下のボタンで鳴らす音だけに効きます。</p>
+  <div class="chips" id="tbs" role="group" aria-label="音色"></div>
+  <p id="tbt"></p>
   <div><svg id="cur" role="img" aria-label="音の間隔とざらつきの関係を示す曲線"></svg>
-  <label for="cent" style="position:absolute;clip-path:inset(50%)">2音の間隔（セント）</label><input id="cent" type="range" min="0" max="1200" value="702"></div>
+  <label for="cent" style="position:absolute;clip-path:inset(50%)">2音の間隔（セント）</label><input id="cent" type="range" min="0" max="1300" value="702"></div>
   <div class="read"><b id="cn"></b><span id="ci"></span><button class="go" id="hold" aria-pressed="false">鳴らしながら滑らせる</button></div>
 </div></section>
 
@@ -165,7 +170,17 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ざらつきのモデル（Plomp–Levelt / Sethares） */
 const dis=(a,x,b,y)=>{const l=Math.min(a,b),D=Math.abs(a-b),s=.24/(.0207*l+18.96);return Math.min(x,y)*5*(Math.exp(-3.51*s*D)-Math.exp(-5.75*s*D))};
-const pair=(a,b)=>{let r=0;for(let i=1;i<=K;i++)for(let j=1;j<=K;j++)r+=dis(a*i,amp(i),b*j,amp(j));return r};
+/* 谷の曲線で選べる音色。p は部分音の [周波数の倍率, 振幅]、v は谷の [セント, 札, 名前]。ほかの区画は標準（TB[0]）だけを使う */
+const part=(a,f=k=>k)=>a.map((k,i)=>[f(k),amp(i+1)]),STR=2.1;
+const TB=[
+ {n:'標準',p:part([1,2,3,4,5,6]),t:'整数倍の倍音を6つもつ、このページの標準の音です。',
+  v:[[316,'6:5','短三度'],[386,'5:4','長三度'],[498,'4:3','完全四度'],[702,'3:2','完全五度'],[884,'5:3','長六度'],[969,'7:4','自然七度'],[1200,'2:1','オクターブ']]},
+ {n:'倍音なし',p:part([1]),t:'倍音をもたない純音です。比による谷は消え、ざらつくのは2音が近いときだけになります。細い点線は標準の音です。',v:[]},
+ {n:'奇数倍音だけ',p:part([1,3,5,7,9,11]),t:'1・3・5・7・9・11倍音だけの、クラリネットに近い作りの音です。3:2 の谷は消え、7:5 や 5:3 に深い谷ができます。細い点線は標準の音です。',
+  v:[[347,'11:9','中立三度'],[435,'9:7','広い三度'],[583,'7:5','三全音'],[782,'11:7','広い短六度'],[884,'5:3','長六度'],[1018,'9:5','短七度']]},
+ {n:'倍音を広げる',p:part([1,2,3,4,5,6],k=>STR**Math.log2(k)),t:'2倍音が2.1倍に来るように、倍音の間隔を広げた人工の音です。谷もそろって右へ動き、普通のオクターブは濁って、1284セントがなめらかになります。緑の数字は標準の谷からのずれ（セント）、細い点線は標準の音です。',
+  v:[[338,'+22','短三度'],[414,'+27','長三度'],[533,'+35','完全四度'],[751,'+49','完全五度'],[947,'+62','長六度'],[1284,'+84','オクターブ']]}];
+const pair=(a,b,t=TB[0].p)=>{let r=0;for(const[p,x]of t)for(const[q,y]of t)r+=dis(a*p,x,b*q,y);return r};
 const UNIT=pair(hz(60),hz(61))/100;
 const rough=F=>{let r=0,c=0;F.forEach((a,i)=>F.slice(i+1).forEach(b=>{r+=pair(a,b);c++}));return c?r/c/UNIT:0};
 
@@ -184,7 +199,7 @@ const PG=[{n:'C → Am → F → G7 → C',c:[4,5,6,7,4]},{n:'C → G → Am →
 const EX={G:{n:'G',v:[59,62,67]},D:{n:'Dm7',v:[60,62,65,69]}};
 const ch=x=>typeof x==='number'?PRE[x]:EX[x];
 
-let S={v:[60,64,67],ji:false,pg:0,tilt:66,cent:702};
+let S={v:[60,64,67],ji:false,pg:0,tilt:66,cent:702,tb:0};
 const fr=(v,ji=S.ji)=>ji&&v.length?v.map(m=>{const d=m-v[0];return hz(v[0])*JI[d%12]*2**Math.floor(d/12)}):v.map(hz);
 
 /* 和音の名前 */
@@ -351,28 +366,35 @@ function ladder(){
 }
 
 /* ---- 曲線 ---- */
-const C=[];for(let c=0;c<=1200;c+=4)C.push([c,pair(hz(60),hz(60)*2**(c/1200))/UNIT]);
-const VAL=[[316,'6:5','短三度'],[386,'5:4','長三度'],[498,'4:3','完全四度'],[702,'3:2','完全五度'],[884,'5:3','長六度'],[969,'7:4','自然七度'],[1200,'2:1','オクターブ']];
+const CM=1300,at=(c,t=S.tb)=>pair(hz(60),hz(60)*2**(c/1200),TB[t].p)/UNIT;
+const C=TB.map((_,t)=>{const a=[];for(let c=0;c<=CM;c+=4)a.push([c,at(c,t)]);return a});
 function curve(){
   const el=$('cur'),w=el.clientWidth;if(!w)return;const h=Math.max(300,Math.min(400,w*.42)),T=64,B=34,p=14;el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const x=c=>p+c/1200*(w-2*p),y=r=>h-B-r/108*(h-T-B),ro=c=>pair(hz(60),hz(60)*2**(c/1200))/UNIT;
-  const pts=C.map(([c,r])=>x(c).toFixed(1)+' '+y(r).toFixed(1)).join('L');
-  let o=`<path d="M${pts}L${x(1200)} ${y(0)}L${x(0)} ${y(0)}Z" fill="#8f1d35"/><path d="M${pts}" fill="none" stroke="#3a0813" stroke-width="3"/>`;
-  for(let i=0;i<=12;i++)o+=`<line x1="${x(i*100)}" x2="${x(i*100)}" y1="${y(0)}" y2="${y(0)+7}" stroke="#3a0813"/><text x="${x(i*100)}" y="${h-8}" text-anchor="middle" font-size="${w<480?13:15}" font-weight="500" fill="#3a0813">${w<480&&[1,3,6,8,10].includes(i)?'':NN[i%12]}</text>`;
-  VAL.forEach(([c,r,n],i)=>{const X=x(c),st=w<560&&i%2?20:0,an=c===1200?'end':'middle',tx=c===1200?X+p:X;
-    o+=`<line x1="${X}" x2="${X}" y1="${(w<560?24:44)+st}" y2="${y(ro(c))}" stroke="#0b6b50" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${X}" cy="${y(ro(c))}" r="5" fill="#0b6b50" stroke="#fff3df" stroke-width="2"/><text x="${tx}" y="${18+st}" text-anchor="${an}" font-size="${w<560?14:18}" font-weight="700" fill="#0b6b50" stroke="#fff3df" stroke-width="4" paint-order="stroke">${r}</text>`+(w>=860?`<text x="${tx}" y="37" text-anchor="${an}" font-size="13" fill="#3a0813">${n}</text>`:'')});
-  const X=x(S.cent),R=ro(S.cent);
+  const x=c=>p+c/CM*(w-2*p),y=r=>h-B-r/108*(h-T-B),VAL=TB[S.tb].v;
+  const line=t=>C[t].map(([c,r])=>x(c).toFixed(1)+' '+y(r).toFixed(1)).join('L'),pts=line(S.tb);
+  let o=`<path d="M${pts}L${x(CM)} ${y(0)}L${x(0)} ${y(0)}Z" fill="#8f1d35"/>${S.tb?`<path d="M${line(0)}" fill="none" stroke="#c0714a" stroke-width="1.5" stroke-dasharray="2 4"/>`:''}<path d="M${pts}" fill="none" stroke="#3a0813" stroke-width="3"/>`;
+  for(let i=0;i<=CM/100;i++)o+=`<line x1="${x(i*100)}" x2="${x(i*100)}" y1="${y(0)}" y2="${y(0)+7}" stroke="#3a0813"/><text x="${x(i*100)}" y="${h-8}" text-anchor="middle" font-size="${w<480?13:15}" font-weight="500" fill="#3a0813">${w<480&&[1,3,6,8,10].includes(i%12)?'':NN[i%12]}</text>`;
+  VAL.forEach(([c,r,n],i)=>{const X=x(c),st=w<560&&i%2?20:0,an=X>w-p-16?'end':'middle',tx=X>w-p-16?w:X;
+    o+=`<line x1="${X}" x2="${X}" y1="${(w<560?24:44)+st}" y2="${y(at(c))}" stroke="#0b6b50" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${X}" cy="${y(at(c))}" r="5" fill="#0b6b50" stroke="#fff3df" stroke-width="2"/><text x="${tx}" y="${18+st}" text-anchor="${an}" font-size="${w<560?14:18}" font-weight="700" fill="#0b6b50" stroke="#fff3df" stroke-width="4" paint-order="stroke">${r}</text>`+(w>=860?`<text x="${tx}" y="37" text-anchor="${an}" font-size="13" fill="#3a0813">${n}</text>`:'')});
+  const X=x(S.cent),R=at(S.cent);
   o+=`<line x1="${X}" x2="${X}" y1="${T-14}" y2="${h-B}" stroke="#3a0813" stroke-width="2"/><circle cx="${X}" cy="${y(R)}" r="10" fill="#8cf2d0" stroke="#3a0813" stroke-width="3"/>`;
   el.innerHTML=o;
   const v=VAL.find(v=>Math.abs(v[0]-S.cent)<=6),q=Math.round(S.cent/100)%12,dc=S.cent-Math.round(S.cent/100)*100;
+  document.querySelectorAll('#tbs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tb));$('tbt').textContent=TB[S.tb].t;
+  el.setAttribute('aria-label',`音の間隔とざらつきの関係を示す曲線。音色は${TB[S.tb].n}`);
   $('cn').textContent=`ざらつき ${Math.round(R)}`;
-  $('ci').textContent=`C4 262 Hz と ${(hz(60)*2**(S.cent/1200)).toFixed(1)} Hz　${v?v[1]+' '+v[2]+'の谷':'鍵盤の '+NN[q]+(dc?` から ${dc>0?'+':'−'}${Math.abs(dc)} セント`:' と同じ高さ')}`;
+  $('ci').textContent=`C4 262 Hz と ${(hz(60)*2**(S.cent/1200)).toFixed(1)} Hz　${v?(S.tb===3?`${v[2]}の谷（標準から ${v[1]} セント）`:v[1]+' '+v[2]+'の谷'):'鍵盤の '+NN[q]+(dc?` から ${dc>0?'+':'−'}${Math.abs(dc)} セント`:' と同じ高さ')}`;
 }
-$('cent').addEventListener('input',e=>{S.cent=+e.target.value;curve();if(held)held.o[1].frequency.setTargetAtTime(hz(60)*2**(S.cent/1200),ac.currentTime,.02)});
+$('cent').addEventListener('input',e=>{S.cent=+e.target.value;curve();if(held)held.o.forEach(({o,r})=>o.frequency.setTargetAtTime(hz(60)*2**(S.cent/1200)*r,ac.currentTime,.02))});
+/* 部分音を1つずつ鳴らす。整数倍でない音色も同じ作りで鳴らせる。音の大きさは音色ごとの実効値でそろえる。o は動く側の音だけ */
+function hum(){const a=audio(),e=a.createGain(),p=TB[S.tb].p,z=.47/Math.hypot(...p.map(q=>q[1])),all=[],o=[];e.gain.value=0;e.gain.setTargetAtTime(.25,a.currentTime,.05);e.connect(out);
+  [hz(60),hz(60)*2**(S.cent/1200)].forEach((f,i)=>p.forEach(([r,x])=>{const n=a.createOscillator(),v=a.createGain();n.frequency.value=f*r;v.gain.value=x*z;n.connect(v);v.connect(e);n.start();all.push(n);if(i)o.push({o:n,r})}));
+  return{e,o,all}}
+function hush(h){h.e.gain.setTargetAtTime(0,ac.currentTime,.05);h.all.forEach(o=>o.stop(ac.currentTime+.4))}
+$('tbs').innerHTML=TB.map((t,i)=>`<button data-i="${i}">${t.n}</button>`).join('');
+$('tbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tb=+b.dataset.i;curve();if(held)try{const h=held;held=hum();hush(h)}catch(e){}};
 $('hold').onclick=()=>{try{
-  if(held){const h=held;held=null;h.e.gain.setTargetAtTime(0,ac.currentTime,.05);h.o.forEach(o=>o.stop(ac.currentTime+.4))}
-  else{const a=audio(),e=a.createGain();e.gain.value=0;e.gain.setTargetAtTime(.25,a.currentTime,.05);e.connect(out);
-    held={e,o:[hz(60),hz(60)*2**(S.cent/1200)].map(f=>{const o=a.createOscillator();o.setPeriodicWave(wave);o.frequency.value=f;o.connect(e);o.start();return o})}}
+  if(held){const h=held;held=null;hush(h)}else held=hum();
   }catch(e){}
   $('hold').setAttribute('aria-pressed',!!held);$('hold').textContent=held?'止める':'鳴らしながら滑らせる'};
 
@@ -409,7 +431,7 @@ $('pp').onclick=()=>{if(timers.length){stopP();prog()}else goP()};
 /* ---- 起動 ---- */
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 function start(d){
-  if(d&&Array.isArray(d.v)){S={...S,...d};$('cent').value=S.cent}
+  if(d&&Array.isArray(d.v)){S={...S,...d};if(!TB[S.tb])S.tb=0;$('cent').value=S.cent}
   $('tilt').value=S.tilt;show();curve();rc.observe(cv);
   const rs=new ResizeObserver(()=>{ladder();curve();prog()});rs.observe($('lad'));
   $('kw').scrollLeft=($('keys').offsetWidth-$('kw').clientWidth)*.62;
