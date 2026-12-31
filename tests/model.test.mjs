@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{RHY,ACC,FORM,keyOf,palette,phrase,backing,score,PG,ch,KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{midi,zip,RHY,ACC,FORM,keyOf,palette,phrase,backing,score,PG,ch,KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -143,3 +143,14 @@ test('曲の伴奏',()=>{for(const c of LINES.flat())M.ACC.forEach((_,a)=>{for(c
 test('曲の構成と、手で直した音',()=>{const P=(c,r,e={})=>({c:c.map(v=>({v,at:null})),a:2,w:true,r,e:M.RHY.map((_,i)=>i===r?e:{})}),A=P(LINES[0],2,{'0.1':0,'1.0':76}),B=P(LINES[1],0);
   const o=M.score({p:[A,B],f:'AABA',z:true});assert.equal(o.map(b=>b.l).join(''),'AAAA'+'AAAA'+'BBBBB'+'AAAA'+'A');assert.equal(o.at(-1).i,-1);assert.deepEqual(o.at(-1).v,LINES[0][0]);assert.equal(o.at(-1).mel[0].m%12,0);
   assert.equal(o[0].mel[1].m,0,'休み');assert.equal(o[5].mel[0].m,76,'くり返しにも効く');assert.equal(M.score({p:[A,null],f:'ABA',z:false}).length,8);assert.equal(M.score({p:[null,null],f:'A',z:true}).length,0)});
+/* 書き出したMIDIを読み直し、曲の音と全部一致するかを見る */
+const readMidi=b=>{let p=8;const u=n=>{let x=0;while(n--)x=x*256+b[p++];return x},vl=()=>{let x=0,c;do{c=b[p++];x=x*128+(c&127)}while(c&128);return x};
+  const head=[u(2),u(2),u(2)],out=[];while(p<b.length){assert.equal(String.fromCharCode(...b.slice(p,p+4)),'MTrk');p+=4;const len=u(4),end=p+len,on={},n=[];let t=0,name='',tempo=0;
+    while(p<end){t+=vl();const c=b[p++];if(c===255){const k=b[p++],l=vl(),d=b.slice(p,p+l);p+=l;if(k===3)name=String.fromCharCode(...d);if(k===81)tempo=d[0]*65536+d[1]*256+d[2]}
+      else{const m=b[p++],vel=b[p++];if(c>>4===9&&vel){assert.ok(!(m in on),'同じ音が重なっている');on[m]=t}else{n.push([on[m],t-on[m],m]);delete on[m]}}}
+    assert.equal(p,end);assert.deepEqual(on,{},'鳴り続ける音がある');out.push({name,tempo,n,end:t})}return{head,out}};
+test('MIDIの書き出し',()=>{for(const c of LINES)for(let a=0;a<4;a++)for(const w of [true,false]){const q={c:c.map(v=>({v,at:null})),a,w,r:a,e:M.RHY.map(()=>({'0.0':0}))},bars=M.score({p:[q,null],f:'AA',z:true}),{head,out}=readMidi(M.midi(bars,120));
+    assert.deepEqual(head,[1,w?4:3,480]);assert.deepEqual(out.map(t=>t.name),['Song','Melody','Chords','Bass'].slice(0,w?4:3));assert.equal(out[0].tempo,500000);assert.ok(out.every(t=>t.end===bars.length*1920));
+    const S=x=>x.map(y=>y.join()).sort(),want=f=>S(bars.flatMap((b,i)=>f(b).map(([t,d,m])=>[i*1920+t*240,d*240,m])));
+    assert.deepEqual(S(out[1].n),want(b=>b.mel.filter(x=>x.m).map(x=>[x.t,x.d,x.m])));[false,true].slice(0,w?2:1).forEach((l,k)=>assert.deepEqual(S(out[2+k].n),want(b=>b.acc.filter(x=>x.b===l).flatMap(x=>x.m.map(m=>[x.t,x.d,m])))))}});
+test('zip の検査値',()=>{const z=M.zip('a.mid',new TextEncoder().encode('123456789')),v=new DataView(z.buffer);assert.equal(v.getUint32(14,true),0xCBF43926);assert.equal(v.getUint32(z.length-6,true),30+5+9)});

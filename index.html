@@ -237,8 +237,9 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
     </div>
     <div class="opt" role="group" aria-label="並べ方"><span>並べ方</span><span class="chips" id="muf"></span><button id="muz">先頭の和音で終える</button></div>
     <ol id="mul" aria-label="曲の流れ"></ol>
-    <div class="chips"><button class="go" id="mup">曲を鳴らす</button><button id="muq"></button></div>
-    <p class="fine">速さと音色は、下書きやページ全体の設定をそのまま使います。小節の頭の音は和音から選び、その間を音階の音でつなぎ、4小節ごとと最後の小節で息をつきます。リズム、伴奏、並べ方の型はこのページで決めたもので、ほかの作り方もたくさんあります。自動でできるのは骨組みまでなので、気になる音は聴きながら直してください。曲は保存されず、ページを読み込み直すと消えます。</p>
+    <div class="chips"><button class="go" id="mup">曲を鳴らす</button><button id="muq"></button><button id="mum">MIDIで保存する</button></div>
+    <p id="mud" aria-live="polite" hidden></p>
+    <p class="fine">速さと音色は、下書きやページ全体の設定をそのまま使います。小節の頭の音は和音から選び、その間を音階の音でつなぎ、4小節ごとと最後の小節で息をつきます。リズム、伴奏、並べ方の型はこのページで決めたもので、ほかの作り方もたくさんあります。自動でできるのは骨組みまでなので、気になる音は聴きながら直してください。曲はページを読み込み直すと消えます。残すときは、MIDIで保存してください。旋律、伴奏、低音が別々のトラックに入り、作曲ソフトで楽器を選んで続きを作れます。音色と純正律は入らず、保存したファイルをこのページで開き直すことはできません。</p>
   </div>
   <div class="tube">
     <h3>巻くと、網は筒になる</h3>
@@ -541,8 +542,30 @@ function score(mu){
   const part=mu.p.map(q=>q&&q.c.length?phrase(q.c.map(x=>x.v),q.r,q.e[q.r]).map((mel,i)=>({i,v:q.c[i].v,at:q.c[i].at,mel,acc:backing(q.c[i].v,q.a,q.w)})):null);
   const o=[...mu.f].flatMap((l,s)=>(part['AB'.indexOf(l)]||[]).map(b=>({...b,l,s})));
   if(mu.z&&o.length){const {v,at,l}=o[0],m=o.at(-1).mel.findLast(x=>x.m)?.m??74,r=chord(v)?.r??v[0]%12;
-    o.push({i:-1,s:-1,l,v,at,mel:[{t:0,d:8,m:near1([r],m),c:true}],acc:backing(v,0,true)})}
+    o.push({i:-1,s:-1,l,v,at,mel:[{t:0,d:8,m:near1([r],m),c:true}],acc:backing(v,0,mu.p['AB'.indexOf(l)].w)})}
   return o
+}
+
+/* 曲をMIDIファイル（SMF 形式1）のバイト列にする。bars は score() の並び。4分音符を480とし、半拍は240。
+   トラックは、速さと目印（部分と和音の名前）、旋律、伴奏、低音の順。低音がなければ省く。音色の指定は入れない */
+function midi(bars,bpm){
+  const enc=x=>[...new TextEncoder().encode(x)],num=(n,k)=>Array.from({length:k},(_,i)=>n>>>8*(k-1-i)&255),vlq=n=>{const o=[n&127];while(n>>=7)o.unshift(n&127|128);return o};
+  const text=(k,x)=>{const b=enc(x);return[255,k,...vlq(b.length),...b]},END=bars.length*1920;
+  /* e は [時刻, 順番, バイト列]。同じ時刻では、音を止める（0）のを先にする */
+  const track=(name,e)=>{let t=0;const b=[0,...text(3,name),...e.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).flatMap(([at,,d])=>{const o=[...vlq(at-t),...d];t=at;return o}),...vlq(END-t),255,47,0];return[...enc('MTrk'),...num(b.length,4),...b]};
+  const notes=(ch,get)=>bars.flatMap((b,i)=>get(b).flatMap(({t,d,m,vel})=>{const at=i*1920+t*240;return[[at,1,[144+ch,m,vel]],[at+d*240,0,[128+ch,m,0]]]}));
+  const mark=(b,i)=>[i*1920,1,text(6,(b.i<0?'End: ':b.i?'':b.l+': ')+label(b.v).replaceAll('♯','#').replaceAll('♭','b').replaceAll('・','-'))];
+  const acc=(b,low)=>b.acc.filter(x=>x.b===low).flatMap(x=>x.m.map(m=>({...x,m,vel:low?80:64}))),bass=notes(2,b=>acc(b,true));
+  const T=[track('Song',[[0,0,[255,81,3,...num(Math.round(6e7/bpm),3)]],[0,0,[255,88,4,4,2,24,8]],...bars.map(mark)]),
+    track('Melody',notes(0,b=>b.mel.filter(x=>x.m).map(x=>({...x,vel:x.t%4?88:100})))),track('Chords',notes(1,b=>acc(b,false))),...(bass.length?[track('Bass',bass)]:[])];
+  return new Uint8Array([...enc('MThd'),...num(6,4),...num(1,2),...num(T.length,2),...num(480,2),...T.flat()])
+}
+/* ファイル1つを、圧縮せずに zip に入れる。claude.ai では .mid をそのまま保存できないため */
+function zip(name,data){
+  const N=[...new TextEncoder().encode(name)],le=(n,k)=>Array.from({length:k},(_,i)=>n>>>8*i&255);let c=-1;
+  for(const x of data){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}
+  const h=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(33,2),...le(~c>>>0,4),...le(data.length,4),...le(data.length,4),...le(N.length,2),...le(0,2)],A=[80,75,3,4,...h,...N,...data],B=[80,75,1,2,...le(20,2),...h,...le(0,10),...le(0,4),...N];
+  return new Uint8Array([...A,...B,80,75,5,6,...le(0,4),...le(1,2),...le(1,2),...le(B.length,4),...le(A.length,4),...le(0,2)])
 }
 
 /* 和音の高さ。j 番目の音を、螺旋で d 周（1周＝1オクターブ）動かす。C3〜C6 の外へ出るときと、もうある音に重なるときは null */
@@ -1029,6 +1052,11 @@ $('sgp').onclick=()=>{if(run)stopP();else{stopP();prog();goS()}};
 /* S.mu は {p: [A, B], f: 並べ方, z: 先頭の和音で終わるか}。部分は {c: 和音の並び, a: 伴奏, w: 低音, r: リズム, e: リズムごとの直した音} */
 let cur=0,sel=null,mat=null,old=[]; /* cur は直す部分、sel は選んだ音 [小節, 番号]、mat は鳴っている小節（score() の要素）、old は入れ替える前の曲 */
 const save=()=>old.push(JSON.stringify(S.mu));
+/* 保存のしかた。手元の版はブラウザのダウンロード、claude.ai では downloads の仕組みを使う（使えないときは null のまま） */
+let keep=null;const SONG='音の螺旋の曲';
+const told=t=>{$('mud').hidden=!t;$('mud').textContent=t};
+if(window.claude?.use)window.claude.use('downloads').then(d=>{if(d)keep=async b=>{await d.save({filename:SONG+'.zip',data:zip(SONG+'.mid',b)});return'zip'};else told('この表示では、MIDIの保存は使えません。');piece()}).catch(()=>{});
+else keep=async b=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([b],{type:'audio/midi'}));a.href=u;a.download=SONG+'.mid';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);return'mid'};
 const sec=()=>S.mu.p[cur],newPart=(c,a=2,w=true,r=2)=>({c:c.map(q=>({v:[...q.v],at:q.at})),a,w,r,e:RHY.map(()=>({}))});
 const mel=q=>phrase(q.c.map(x=>x.v),q.r,q.e[q.r]),nameIn=(v,m)=>spell(v)[m%12]+(Math.floor(m/12)-1);
 /* 音の高さ。純正律のときは、和音のいちばん低い音を基準にする（基準より低い音にも使える形） */
@@ -1044,7 +1072,7 @@ function piece(){
   document.querySelectorAll('#muf button').forEach((b,i)=>{b.setAttribute('aria-pressed',FORM[i]===S.mu.f);b.disabled=!usable(FORM[i])});$('muz').setAttribute('aria-pressed',S.mu.z);
   const ok=usable(S.mu.f),c0=ok&&S.mu.p[0].c[0].v;
   $('mul').innerHTML=ok?[...S.mu.f].map((l,i)=>`<li ${mat&&mat.s===i?'class="on" aria-current="step"':''}><b>${l}</b>${S.mu.p['AB'.indexOf(l)].c.length}小節</li>`).join('')+(S.mu.z?`<li ${mat&&mat.i===-1?'class="on" aria-current="step"':''}><b>${label(c0)}</b>終わり</li>`:''):'';
-  $('mup').disabled=!ok;$('mup').textContent=mat&&!mat.solo?'止める':'曲を鳴らす';$('muq').disabled=!q;$('muq').textContent=mat&&mat.solo?'止める':`${L} だけ鳴らす`;
+  $('mup').disabled=!ok;$('mup').textContent=mat&&!mat.solo?'止める':'曲を鳴らす';$('mum').disabled=!ok||!keep;$('muq').disabled=!q;$('muq').textContent=mat&&mat.solo?'止める':`${L} だけ鳴らす`;
 }
 /* 旋律の図。4小節（狭い画面では2小節）ごとに折り返す。横は時間、縦は音の高さ */
 function roll(q){
@@ -1079,6 +1107,9 @@ $('mux').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=sec
   if(k==='prev'||k==='next'){const i=sel?F.findIndex(f=>f.join()===sel.join()):k==='next'?-1:0;sel=F[(i+(k==='next'?1:-1)+F.length)%F.length]}
   else{const id=sel.join('.'),x=N[sel[0]][sel[1]];if(k==='undo')delete E[id];else if(k==='rest')E[id]=0;else E[id]=step1(q,x,k==='up'?1:-1)}
   piece();heed()};
+$('mum').onclick=async()=>{const b=score(S.mu);told('');
+  try{const k=await keep(midi(b,S.sg.b));told(k==='zip'?`「${SONG}.zip」に保存しました。開くと、中にMIDIファイルが入っています。`:`「${SONG}.mid」をダウンロードに渡しました。`)}
+  catch(e){told(e?.code==='declined'?'保存を取りやめました。':e?.code==='rate_limited'?'保存の確認がすでに開いているか、続けて押しすぎています。少し待ってから押してください。':'保存できませんでした。この表示では使えないことがあります。')}};
 /* 1小節ずつ予約して鳴らす。途中で変えた伴奏や音は、次の小節から効く。solo なら、直している部分だけを1回鳴らす */
 function goM(solo){
   try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
