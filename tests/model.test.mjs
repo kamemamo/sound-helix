@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v){S.v=v;analyse();return[HIT.length,BAD.length]}}`)(()=>({matches:true}));
+return{TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -29,3 +29,12 @@ test('音色ごとの谷',()=>{const at=(t,c)=>M.pair(M.hz(60),M.hz(60)*2**(c/12
     for(let c=0;c<=1300;c+=4)assert.ok(at(t,c)<=108,'縦軸からはみ出す')}
   for(const [i,five,oct] of [[0,14.3,1.3],[1,1.4,0],[2,27.9,7.7],[3,42.2,48.5]]){near(at(M.TB[i],702),five);near(at(M.TB[i],1200),oct)}
   near(at(M.TB[3],1284),1.6)});
+// 並びは M.PRE と同じ。[平均律, 純正律]
+const TIMBRE=[null,
+  [[1.4,1.4],[9.8,10.6],[2.8,2.7],[22.5,23.2],[7.9,7.8],[4.4,4.7],[3.9,4.2],[9.8,9.6],[5.7,5.6],[7.5,7.7]],
+  [[27.8,27.9],[41.5,42.3],[22.1,25],[86.3,80.7],[34.6,34.8],[33.1,30],[32.7,29.5],[34.5,35.3],[36.4,34.5],[29.2,27.6]],
+  [[42.6,42.2],[45.5,49.8],[42.1,42.5],[96.3,92.3],[43.9,44.6],[40,42.4],[39.2,41.6],[46.6,46.3],[42.1,43.9],[42.3,41.9]]];
+test('音色ごとのざらつき',()=>{for(const t of [1,2,3])M.PRE.forEach((p,i)=>[false,true].forEach((ji,j)=>near(M.rough(M.fr(p.v,ji),t),TIMBRE[t][i][j])))});
+test('音色ごとの重なりとぶつかり',()=>{const C=[60,64,67];assert.deepEqual([0,1,2,3].map(t=>M.count(C,t)),[[4,5],[0,2],[0,6],[1,7]])});
+test('標準以外では和音の順番が変わる',()=>{const ord=(t,ji)=>M.PRE.filter(p=>p.v.length>2).sort((a,b)=>M.rough(M.fr(a.v,ji),t)-M.rough(M.fr(b.v,ji),t)).map(p=>p.n).join(' ');
+  for(const ji of [false,true]){assert.equal(ord(0,ji),'F Am C Cdim7 Caug G7');for(const t of [1,2,3])assert.notEqual(ord(t,ji),ord(0,ji))}});
