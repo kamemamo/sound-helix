@@ -25,6 +25,25 @@
 | [Harrison & Pearce (2020)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7032667) | 協和は干渉、周期性・調波性、文化的な慣れの組み合わせ | 本文の一部（要約経由） |
 | [Marjiehほか (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11258268) | 音色で協和の山が動く。整数比からのわずかなずれが好まれる | 本文の一部（要約経由） |
 
+## 協和と不協和の境目の歴史（区画6）
+画面には、原典（原文、校訂版、翻訳）の該当箇所を直接読めたものだけを載せた。本全体は読んでいない。archive.orgの文字起こしには読み取りの誤りがある。
+
+| 原典 | 要点 | 確認 |
+|---|---|---|
+| [伝エウクレイデス『カノンの分割』](https://archive.org/details/musiciscriptoresjank) | 命題12で8度2:1、5度3:2、4度4:3 | ギリシャ語原文、Jan校訂 p.159–160 |
+| [クレオネイデス『ハルモニア論入門』](https://archive.org/details/musiciscriptoresjank) | 協和は4度、5度、8度など。4度より狭い音程と、協和の間の音程はすべて不協和（2全音＝長3度を明記） | ギリシャ語原文、Jan校訂 p.187 |
+| [ガルランディア『計量音楽論』](https://lightseagreen-dog-349934.hostingersite.com/tml/13th/GARDMM) | 完全＝同度と8度、中間＝5度と4度、不完全＝長短3度。長短6度は不協和。著者と年代には議論がある | ラテン語原文、校訂版 p.68–72 |
+| [フランコ『計量音楽の技法』](https://lightseagreen-dog-349934.hostingersite.com/tml/13th/FRAACM) | 協和の3分類はガルランディアと同じ。長6度は不完全な不協和、短6度は完全な不協和 | ラテン語原文、校訂版 p.65–68 |
+| [ムリスの名で伝わる『対位法』](https://lightseagreen-dog-349934.hostingersite.com/tml/14th/MURARSC) | 完全＝同度、5度、8度。不完全＝3度と6度。4度は挙げない。6種の一覧にある6度は長6度だけで、後の一覧は長短を分けない。真作かは不確か | ラテン語原文、校訂版 p.59–60 |
+| ティンクトリス『対位法の書』（1477）[第1巻](https://lightseagreen-dog-349934.hostingersite.com/tml/15th/TINCON1)、[第2巻](https://lightseagreen-dog-349934.hostingersite.com/tml/15th/TINCON2) | 3度と6度は不完全な協和。4度は分類上は完全な協和に並ぶが、第5章では単独だと不協和として退け、下に5度などがあれば認める。2度と7度は不協和 | ラテン語原文、第1巻 p.84–85、88、第2巻 p.120–122。年は第3巻の奥書 |
+| [ツァルリーノ『ハルモニア教程』](https://archive.org/details/leistitutionihar00zarl)（1558） | 1〜6の数で5:4と6:5まで協和に入れる。短6度8:5は4度と短3度の合成。3度と6度は不完全、4度は完全 | イタリア語原文、第1部15・16章 p.25–28、第3部6章 |
+| [ヘルムホルツ『音感覚論』](https://archive.org/details/onsensationsofto00helmrich) | 鋭い線は引けない。境目は音の体系全体で決まり、時代で変わった。属七は不協和だが最も柔らかい | 英訳第3版（1895）p.227–229、234、347 |
+| [シェーンベルク「12音による作曲」](https://eas.schoenbergmusic.com/composition-with-twelve-tones/schoenberg-12-tone-lecture/chapter-3/) | 違いは美しさではなく、わかりやすさの程度 | 英語原文、第3章 |
+
+載せなかったもの: ラモー『和声論』（該当箇所を特定していない）、シェーンベルク『和声学』（原典の該当ページを読めていない）、「ジャズは七の和音で終わる」（出典なし）。
+
+ラテン語の原文は Thesaurus Musicarum Latinarum による。以前の `chmtl.indiana.edu/tml/` の個別ページは、2026-12-31時点で目次へ転送される。
+
 ## 緊張度（次の作業Aに直結）
 - [藤澤・Cook・長田・片寄 (2006)](https://ist.ksc.kwansei.ac.jp/~nagata/fujisawa/paper/Fujisawa0608.pdf): 不協和度、緊張度、モダリティの3指標。緊張度は2つの音程が等しいほど大きい。増三和音は緊張度が最大だが、不協和度は最大ではない。
 - [Cook & Fujisawa (2006)](https://kb.osu.edu/items/42b22462-fc16-5356-bf59-6b03a685fc8d): 上のモデルの英語論文。

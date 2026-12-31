@@ -146,6 +146,52 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 </div></section>
 
 <style>
+.hist{background:var(--ivory);color:#3a0813}
+.hist .t{width:100%;max-width:820px;table-layout:fixed;border-collapse:separate;border-spacing:3px}
+.hist th,.hist td{font-size:clamp(12px,1.7vw,16px);line-height:1.35;font-weight:400;text-align:center;padding:9px 0}
+.hist th:first-child{width:25%;text-align:left}
+.hist small{display:block;font-size:.86em}
+.hist td{border:1px solid #3a0813;word-break:keep-all}
+.hist .o{background:#3a0813;color:#fff3df}.hist .h{background:#e2b49b}.hist .c{border-style:dashed;background:#f3dcc6}.hist .n{border-color:transparent}
+.hist .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 36px}
+.hist h3{font:400 22px/1.4 "Zen Antique",serif;margin:0 0 6px;border-top:2px solid #8c3a26;padding-top:10px}
+.hist a{color:#0b6b50}
+.hist details li{margin:0 0 8px}.hist summary{cursor:pointer}
+</style>
+<section class="band hist"><div class="in">
+  <h2>不協和音の境目は、時代とともに動いてきた</h2>
+  <p>ざらつきは少しずつ変わる量で、「ここから不協和音」という切れ目はありません。では、誰がどこに線を引いたのでしょう。各時代の理論書の原文で、2音の音程がどちらに入れられているかを調べました。</p>
+  <table class="t">
+    <thead><tr><th scope="col">理論書</th><th scope="col">8度 5度</th><th scope="col">4度</th><th scope="col">3度</th><th scope="col">6度</th><th scope="col">2度 7度</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">古代ギリシャ<small>クレオネイデス</small></th><td class="o">協和</td><td class="o">協和</td><td class="x">不協和</td><td class="x">不協和</td><td class="x">不協和</td></tr>
+      <tr><th scope="row">13世紀<small>ガルランディア</small></th><td class="o">協和</td><td class="o">協和</td><td class="h">不完全</td><td class="x">不協和</td><td class="x">不協和</td></tr>
+      <tr><th scope="row">14世紀<small>ムリスの名で伝わる書</small></th><td class="o">協和</td><td class="n">記載<wbr>なし</td><td class="h">不完全</td><td class="h">不完全</td><td class="n">記載<wbr>なし</td></tr>
+      <tr><th scope="row">1477年<small>ティンクトリス</small></th><td class="o">協和</td><td class="c">条件<wbr>つき</td><td class="h">不完全</td><td class="h">不完全</td><td class="x">不協和</td></tr>
+      <tr><th scope="row">1558年<small>ツァルリーノ</small></th><td class="o">協和</td><td class="o">協和</td><td class="h">不完全</td><td class="h">不完全</td><td class="x">不協和</td></tr>
+    </tbody>
+  </table>
+  <p>「不完全」は、協和の仲間だが8度や5度より下、という扱いです。ガルランディアは5度と4度を、完全と不完全の「中間」に置きました。どの行も1冊の例で、その時代の全員の意見ではありません。</p>
+  <div class="g">
+    <div><h3>数の比で決める</h3><p>エウクレイデスの名で伝わる『カノンの分割』は、8度を2:1、5度を3:2、4度を4:3と証明します。ツァルリーノは使う数を6まで広げ、長3度（5:4）と短3度（6:5）を協和に入れました。短6度（8:5）は6までの数に収まらないので、4度と短3度を合わせたものと説明しています。</p></div>
+    <div><h3>耳と使い方で決める</h3><p>ガルランディアは、同時に鳴る2つの声が耳にとって両立するかどうかで分けました。4度は比が単純なのに、ティンクトリスは、それだけで鳴らすと耐えがたく不協和だとして、2声では退けます。下に5度などの支えがあれば使えました。</p></div>
+    <div><h3>耳のしくみで説明する</h3><p>ヘルムホルツは協和と不協和をうなりの粗さで説明し、2つの間に鋭い線は引けないと認めました。境目を決めるのは音程そのものより音の体系全体で、だから時代で変わった、という考えです。属七の和音（G7など）は不協和だが、その中で最も柔らかいとも書いています。</p></div>
+    <div><h3>線そのものを疑う</h3><p>シェーンベルクは、2つの違いを美しさの差ではなく、わかりやすさの程度の差と考えました。耳が慣れるにつれて、不協和音は特別な扱いなしに使えるようになった、という見方です。</p></div>
+  </div>
+  <details><summary>読んだ原典と箇所</summary>
+    <ul>
+      <li>クレオネイデス『ハルモニア論入門』、伝エウクレイデス『カノンの分割』命題12：<a href="https://archive.org/details/musiciscriptoresjank">Jan校訂のギリシャ語原文（1895）</a>187ページ、159〜160ページ</li>
+      <li>ヨハネス・デ・ガルランディア『計量音楽論』：<a href="https://lightseagreen-dog-349934.hostingersite.com/tml/13th/GARDMM">ラテン語原文</a>、校訂版68〜72ページ。同じ世紀の<a href="https://lightseagreen-dog-349934.hostingersite.com/tml/13th/FRAACM">フランコ</a>も、3度を不完全な協和、6度を不協和に入れています</li>
+      <li>ヨハネス・デ・ムリスの名で伝わる『対位法』：<a href="https://lightseagreen-dog-349934.hostingersite.com/tml/14th/MURARSC">ラテン語原文</a>、校訂版59〜60ページ</li>
+      <li>ティンクトリス『対位法の書』第1巻第5章と第7章、第2巻：<a href="https://lightseagreen-dog-349934.hostingersite.com/tml/15th/TINCON1">ラテン語原文（第1巻）</a>、<a href="https://lightseagreen-dog-349934.hostingersite.com/tml/15th/TINCON2">（第2巻）</a></li>
+      <li>ツァルリーノ『ハルモニア教程』第1部第15・16章、第3部第6章：<a href="https://archive.org/details/leistitutionihar00zarl">1558年版</a></li>
+      <li>ヘルムホルツ『音感覚論』（初版1863）：<a href="https://archive.org/details/onsensationsofto00helmrich">英訳第3版（1895）</a>227〜229、234、347ページ</li>
+      <li>シェーンベルク「12音による作曲」：<a href="https://eas.schoenbergmusic.com/composition-with-twelve-tones/schoenberg-12-tone-lecture/chapter-3/">英語原文、第3章</a></li>
+    </ul>
+  </details>
+</div></section>
+
+<style>
 .lim{background:var(--felt)}
 .lim .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 36px}
 .lim h3{font:400 22px/1.4 "Zen Antique",serif;margin:0 0 6px;border-top:2px solid var(--copper);padding-top:10px}
