@@ -181,6 +181,10 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #coil p{font-size:14px;color:var(--soft)}#coil #cot{font-size:16px;color:var(--ivory);min-height:5.1em}
 #cor{display:grid;gap:8px}#cor div{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;max-width:380px}
 #cor b{font-size:18px}#cor button{padding:6px 8px}#cor small{margin-left:8px;font-size:13px;color:var(--soft)}
+#mub{display:grid;gap:14px}#mub[hidden]{display:none}#mu .opt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#mu .opt>span:first-child{font-size:14px}
+#mug{touch-action:pan-y}#mug .n{cursor:pointer}#mug text{pointer-events:none}#mun{min-height:3.4em}
+#mul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}#mul li{border:1px solid var(--copper);border-radius:6px;padding:6px 14px;min-width:64px;font-size:13px;color:var(--soft)}
+#mul b{display:block;font-size:20px;color:var(--ivory)}#mul .on{background:var(--ivory);color:var(--deep)}#mul .on b{color:var(--deep)}
 .tube{display:grid;gap:16px;border-top:2px solid var(--copper);padding-top:14px}
 .tube h3{font:400 24px/1.4 "Zen Antique",serif;margin:0}
 .tube .g{display:grid;gap:14px 36px}.tube .g>div{display:grid;gap:14px;align-content:center;justify-items:start}
@@ -214,7 +218,27 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
     </div>
     <div class="opt"><span>旋律</span><span class="chips" id="sgm" role="group" aria-label="旋律"></span><label for="sgb">速さ<input id="sgb" type="range" min="50" max="140" value="90"><output id="sgo" for="sgb"></output></label></div>
     <div><button class="go" id="sgp">下書きを鳴らす</button></div>
-    <p style="font-size:14px;color:var(--soft)">「動いた音」は、直前の和音になかった音を1つずつ選んでつないだ旋律です。「間を埋める」は、次の音までの間を同じ和音の音でつなぎます。どちらも図から機械的に作った骨組みで、リズムや盛り上がりは含みません。ざらつきの数字は和音だけの値で、小さいほど良い曲になるという意味ではありません。並びは保存されず、ページを読み込み直すと消えます。</p>
+    <p style="font-size:14px;color:var(--soft)">「動いた音」は、直前の和音になかった音を1つずつ選んでつないだ旋律です。「間を埋める」は、次の音までの間を同じ和音の音でつなぎます。どちらも図から機械的に作った骨組みで、リズムや盛り上がりは含みません。それは、次の「下書きを曲にする」で付けます。ざらつきの数字は和音だけの値で、小さいほど良い曲になるという意味ではありません。並びは保存されず、ページを読み込み直すと消えます。</p>
+  </div>
+  <div class="song" id="mu">
+    <h3>下書きを曲にする</h3>
+    <p>上の並びを A と B の2つの部分に入れ、それぞれに伴奏と旋律のリズムを付けて、並べ方を選びます。はじめての方は、例を入れて鳴らすと流れが分かります。</p>
+    <div class="chips"><button id="mue">例：A A B A の曲</button></div>
+    <div class="opt" role="group" aria-label="直す部分"><span>直す部分</span><span class="chips" id="mut"><button data-i="0">A</button><button data-i="1">B</button></span></div>
+    <p id="mus"></p>
+    <div class="chips"><button id="mui"></button><button id="muo">この並びを下書きへ戻す</button><button id="muu">入れ替える前に戻す</button></div>
+    <div id="mub" hidden>
+      <div class="opt" role="group" aria-label="伴奏"><span>伴奏</span><span class="chips" id="mua"></span><button id="muw">低音を足す</button></div>
+      <div class="opt" role="group" aria-label="旋律のリズム"><span>旋律のリズム</span><span class="chips" id="mur"></span></div>
+      <svg id="mug" role="img"></svg>
+      <p id="mun" aria-live="polite"></p>
+      <div class="chips" id="mux" role="group" aria-label="選んだ音を直す"><button data-k="prev">← 前の音</button><button data-k="next">次の音 →</button><button data-k="up">↑ 上げる</button><button data-k="down">↓ 下げる</button><button data-k="rest">休みにする</button><button data-k="undo">元に戻す</button></div>
+      <p class="fine" id="muk"></p>
+    </div>
+    <div class="opt" role="group" aria-label="並べ方"><span>並べ方</span><span class="chips" id="muf"></span><button id="muz">先頭の和音で終える</button></div>
+    <ol id="mul" aria-label="曲の流れ"></ol>
+    <div class="chips"><button class="go" id="mup">曲を鳴らす</button><button id="muq"></button></div>
+    <p class="fine">速さと音色は、下書きやページ全体の設定をそのまま使います。小節の頭の音は和音から選び、その間を音階の音でつなぎ、4小節ごとと最後の小節で息をつきます。リズム、伴奏、並べ方の型はこのページで決めたもので、ほかの作り方もたくさんあります。自動でできるのは骨組みまでなので、気になる音は聴きながら直してください。曲は保存されず、ページを読み込み直すと消えます。</p>
   </div>
   <div class="tube">
     <h3>巻くと、網は筒になる</h3>
@@ -367,7 +391,7 @@ const PG=[{n:'C → Am → F → G7 → C',c:[4,5,6,7,4]},{n:'C → G → Am →
 const EX={G:{n:'G',v:[59,62,67]},D:{n:'Dm7',v:[60,62,65,69]}};
 const ch=x=>typeof x==='number'?PRE[x]:EX[x];
 
-let S={v:[60,64,67],ji:false,pg:0,tilt:74,view:0,cent:702,tb:0,key:0,wind:3,nb:true,sg:{c:[],b:90,m:1}};
+let S={v:[60,64,67],ji:false,pg:0,tilt:74,view:0,cent:702,tb:0,key:0,wind:3,nb:true,sg:{c:[],b:90,m:1},mu:{p:[null,null],f:'A',z:true}};
 const fr=(v,ji=S.ji)=>ji&&v.length?v.map(m=>{const d=m-v[0];return hz(v[0])*JI[d%12]*2**Math.floor(d/12)}):v.map(hz);
 
 /* 和音の名前 */
@@ -481,6 +505,44 @@ function fill(m,to,c){
   const pc=c.map(n=>n%12),T=[];for(let n=62;n<=89;n++)if(pc.includes(n%12)&&n!==m)T.push(n);
   const b=T.filter(n=>(n-m)*(n-to)<0);if(to<m)b.reverse();
   return b.length>1?[b[0],b[b.length-1]]:b.length?b:[T.reduce((a,n)=>Math.abs(n-m)<Math.abs(a-m)?n:a),m];
+}
+
+/* 下書きを曲にする。1小節は4拍で、時刻と長さは半拍を1とする（1小節＝8）。型はどれもこの作品で決めたもの。
+   RHY は旋律のリズム [名前, [始まり, 1なら和音の音を置く要の音]]、ACC は伴奏の型、FORM は部分の並べ方 */
+const RHY=[['ゆったり',[[0,1],[4,1]]],['歩く',[[0,1],[2,0],[4,1],[6,0]]],['弾む',[[0,1],[3,0],[4,1],[6,0]]],['ずらす',[[0,1],[3,1],[6,0]]]];
+const ACC=['伸ばす','刻む','分散和音','低音と交互'],FORM=['A','AA','ABA','AABA','ABAB'];
+/* 並びの和音がいちばん多く収まる長調。同じなら、先頭の和音が主和音（か、その平行短調の主和音）になる調にする */
+const SCALE=[0,2,4,5,7,9,11],inKey=(p,k)=>SCALE.includes((p-k+12)%12);
+function keyOf(cs){const f=chord(cs[0]),h=k=>cs.reduce((n,c)=>n+[...new Set(c.map(m=>m%12))].filter(p=>inKey(p,k)).length,0)+(f&&(f.r===k&&f.k[2]!=='3'||f.r===(k+9)%12&&f.k[2]==='3')?.5:0);
+  let b=0;for(let k=1;k<12;k++)if(h(k)>h(b))b=k;return b}
+/* 和音 v の上で使う音名。和音の音と音階の音。ただし、和音が調にない音を含むときは、その半音隣の音階の音を外す */
+function palette(v,k){const c=[...new Set(v.map(m=>m%12))],out=c.filter(p=>!inKey(p,k));
+  return[...Array(12).keys()].filter(p=>c.includes(p)||inKey(p,k)&&!out.some(o=>[1,11].includes((p-o+12)%12)))}
+const MLO=62,MHI=88,among=(pcs,ok=()=>true)=>{const a=[];for(let m=MLO;m<=MHI;m++)if(pcs.includes(m%12)&&ok(m))a.push(m);return a};
+const close=(a,x)=>a.reduce((b,n)=>Math.abs(n-x)<=Math.abs(b-x)?n:b); /* 同じ近さなら高いほう */
+/* 旋律。小節ごとに {t, d, m, c: 和音の音か} を返す。小節の頭は tune() の音、もう1つの要は次の頭との中ほどにある和音の音、
+   残りは前後の要の間にある音階の音。4小節ごとと最後の小節は、頭の音を伸ばして2つ休む。e は手で直した音 {'小節.番号': 音か0（休み）} */
+function phrase(cs,r,e={}){
+  const k=keyOf(cs),M=tune(cs);
+  return cs.map((v,i)=>{const pc=v.map(m=>m%12),to=M[(i+1)%cs.length],end=i%4===3||i===cs.length-1,P=end?[[0,1]]:RHY[r][1];
+    const n=P.map(([t,s],j)=>({t,d:end?6:(P[j+1]?.[0]??8)-t,m:j?s?close(among(pc,m=>m!==M[i]),(M[i]+to)/2):null:M[i]}));
+    n.forEach((x,j)=>{if(x.m===null){const a=n[j-1].m,b=n[j+1]?.m??to;x.m=close(among(palette(v,k),m=>m!==a&&m!==b),(a+b)/2)}});
+    return n.map((x,j)=>{const h=e[i+'.'+j],m=h??x.m;return{...x,m,c:pc.includes(m%12)}})})
+}
+/* 伴奏。{t, d, m: 音の組, b: 低音か} を返す。低音は根音（名前のない和音ではいちばん下の音）を C2〜B2 に置く */
+function backing(v,a,bass){
+  const n=v.length,o=[],A=(t,d,m,b=false)=>o.push({t,d,m,b}),r=36+(chord(v)?.r??v[0]%12);
+  if(a===0)A(0,8,v);if(a===1)[0,2,4,6].forEach(t=>A(t,1.5,v));if(a===3)[2,6].forEach(t=>A(t,1.5,v));
+  if(a===2){const q=n>3?[0,2,1,3]:n===3?[0,2,1,2]:n===2?[0,1,0,1]:[0,0,0,0];for(let t=0;t<8;t++)A(t,1,[v[q[t%4]]])}
+  if(bass)a===0?A(0,8,[r],true):[0,4].forEach(t=>A(t,a===3?2:4,[r],true));return o
+}
+/* 曲ぜんたいを小節の並びにする。mu は {p: [A, B], f: 並べ方, z: 先頭の和音で終わるか}、部分は {c, a, w: 低音, r, e: リズムごとの直した音} */
+function score(mu){
+  const part=mu.p.map(q=>q&&q.c.length?phrase(q.c.map(x=>x.v),q.r,q.e[q.r]).map((mel,i)=>({i,v:q.c[i].v,at:q.c[i].at,mel,acc:backing(q.c[i].v,q.a,q.w)})):null);
+  const o=[...mu.f].flatMap((l,s)=>(part['AB'.indexOf(l)]||[]).map(b=>({...b,l,s})));
+  if(mu.z&&o.length){const {v,at,l}=o[0],m=o.at(-1).mel.findLast(x=>x.m)?.m??74,r=chord(v)?.r??v[0]%12;
+    o.push({i:-1,s:-1,l,v,at,mel:[{t:0,d:8,m:near1([r],m),c:true}],acc:backing(v,0,true)})}
+  return o
 }
 
 /* 和音の高さ。j 番目の音を、螺旋で d 周（1周＝1オクターブ）動かす。C3〜C6 の外へ出るときと、もうある音に重なるときは null */
@@ -633,12 +695,15 @@ function audio(){
 /* 1つの音を、部分音ごとの正弦波で作る。整数倍でない音色も同じ作りで鳴る。大きさは音色ごとの実効値でそろえる */
 function tone(f,to){const p=TB[S.tb].p,z=.56/Math.hypot(...p.map(q=>q[1]));
   return p.map(([r,x])=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*r;v.gain.value=x*z;o.connect(v);v.connect(to);return{o,r}})}
+/* 曲の中の短い音。大きさ vel を音ごとに決め、長さどおりに切る */
+function hitN(f,at,len,vel,to){const a=audio(),t=a.currentTime+.03+at,e=a.createGain(),g=e.gain,r=t+Math.max(.06,len-.04);
+  g.setValueAtTime(0,t);g.linearRampToValueAtTime(vel,t+.015);g.setTargetAtTime(vel*.6,t+.02,.4);g.setTargetAtTime(0,r,.05);e.connect(to||out);tone(f,e).forEach(({o})=>{o.start(t);o.stop(r+.4)})}
 function sound(F,at=0,len=2.4,to=null){
   const a=audio(),t=a.currentTime+.03+at,v=.5/Math.sqrt(F.length||1);
   F.forEach(f=>{const e=a.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.03);e.gain.setTargetAtTime(v*.55,t+.05,.5);e.gain.setTargetAtTime(0,t+len-.35,.1);e.connect(to||out);tone(f,e).forEach(({o})=>{o.start(t);o.stop(t+len+.4)})})}
-function play(){if(run)return;try{sound(fr(S.v));ring=performance.now()+2400;ask()}catch(e){}}
+function play(){if(run||mat)return;try{sound(fr(S.v));ring=performance.now()+2400;ask()}catch(e){}}
 $('vol').addEventListener('input',()=>{if(ac)out.gain.value=($('vol').value/100)**1.5*.5});
-$('play').onclick=()=>{if(run)stopP();play()};
+$('play').onclick=()=>{if(run||mat)stopP();play()};
 
 /* ---- 盤面 ---- */
 $('chips').innerHTML=PRE.slice(0,4).map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
@@ -785,12 +850,12 @@ function prog(){
     o+=`<g transform="translate(${x(i)} ${Y})">${s?`<circle r="${r+7}" fill="none" stroke="#8cf2d0" stroke-width="4"/>`:''}${mini(c.v,r)}<text y="${r+30}" text-anchor="middle" font-size="22" font-weight="700" fill="${s?'#8cf2d0':'#fff3df'}">${c.n}</text><text y="${r+50}" text-anchor="middle" font-size="14" fill="#f0c9b4">${w<520?'':'ざらつき '}${Math.round(R[i])}</text><text y="${r+(w<520?86:70)}" text-anchor="middle" font-size="14" fill="#fff3df">${(o=>o?o[0]+(o[1]?'の仲間':''):'')(goals(c.v,0).o)}</text></g>`});
   el.innerHTML=o;
 }
-function stopP(){timers.forEach(clearTimeout);timers=[];lit=-1;if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.04);bus=null}$('pp').textContent='進行を鳴らす';walk=false;$('tup').textContent='ハ長調の帯をたどる';if(run){run=false;pick=step;step=-1;song()}}
+function stopP(){timers.forEach(clearTimeout);timers=[];lit=-1;if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.04);bus=null}$('pp').textContent='進行を鳴らす';walk=false;$('tup').textContent='ハ長調の帯をたどる';if(run){run=false;pick=step;step=-1;song()}if(mat){mat=null;piece()}}
 function goP(){try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
   const cs=PG[S.pg].c.map(ch);$('pp').textContent='止める';
   cs.forEach((c,i)=>timers.push(setTimeout(()=>{lit=i;S.v=[...c.v];show();try{sound(fr(c.v),0,i===cs.length-1?2.6:1.35,bus)}catch(e){}ring=performance.now()+1300;ask()},i*1300)));
   timers.push(setTimeout(()=>{stopP();prog()},cs.length*1300+1200))}
-$('pp').onclick=()=>{const on=timers.length&&!run&&!walk;stopP();on?prog():goP()};
+$('pp').onclick=()=>{const on=timers.length&&!run&&!walk&&!mat;stopP();on?prog():goP()};
 
 /* ---- トネッツ ---- */
 let aim=null; /* 三角形を直接押したときの、その中心。押した場所を光らせるために使う */
@@ -909,6 +974,7 @@ function song(){
   const f=[...$('sgl').querySelectorAll('button')].indexOf(document.activeElement);
   $('sgl').innerHTML=c.map((q,i)=>`<li><button data-i="${i}" ${i===step?'class="on" aria-current="step"':''} aria-pressed="${i===idx()}"><b>${label(q.v)}</b>${hi(q.v)}<br>ざらつき ${Math.round(rough(fr(q.v)))}${S.sg.m?`<br>旋律 ${spell(q.v)[M[i]%12]}`:''}</button></li>`).join('')||'<li>まだ和音がありません</li>';
   if(f>=0)$('sgl').querySelectorAll('button')[f]?.focus({preventScroll:true});
+  $('mui').disabled=!c.length;if(!S.mu.p[cur])piece();
   coil(M);
 }
 /* ---- 和音の高さを螺旋で決める ---- */
@@ -959,12 +1025,80 @@ function goS(){
 }
 $('sgp').onclick=()=>{if(run)stopP();else{stopP();prog();goS()}};
 
+/* ---- 下書きを曲にする ---- */
+/* S.mu は {p: [A, B], f: 並べ方, z: 先頭の和音で終わるか}。部分は {c: 和音の並び, a: 伴奏, w: 低音, r: リズム, e: リズムごとの直した音} */
+let cur=0,sel=null,mat=null,old=[]; /* cur は直す部分、sel は選んだ音 [小節, 番号]、mat は鳴っている小節（score() の要素）、old は入れ替える前の曲 */
+const save=()=>old.push(JSON.stringify(S.mu));
+const sec=()=>S.mu.p[cur],newPart=(c,a=2,w=true,r=2)=>({c:c.map(q=>({v:[...q.v],at:q.at})),a,w,r,e:RHY.map(()=>({}))});
+const mel=q=>phrase(q.c.map(x=>x.v),q.r,q.e[q.r]),nameIn=(v,m)=>spell(v)[m%12]+(Math.floor(m/12)-1);
+/* 音の高さ。純正律のときは、和音のいちばん低い音を基準にする（基準より低い音にも使える形） */
+const pitch=(v,m)=>{const d=m-v[0];return S.ji?hz(v[0])*JI[(d%12+12)%12]*2**Math.floor(d/12):hz(m)};
+const usable=f=>[...f].every(l=>S.mu.p['AB'.indexOf(l)]);
+function piece(){
+  const q=sec(),L='AB'[cur],d=S.sg.c.length,press=(id,f)=>document.querySelectorAll('#'+id+' button').forEach((b,i)=>b.setAttribute('aria-pressed',f(i)));
+  if(!q)sel=null;press('mut',i=>i===cur);
+  $('mus').textContent=q?`${L} は ${q.c.map(x=>label(x.v)).join(' → ')} です。`:`${L} はまだ空です。`+(d?'':'先に、上の「網をたどって、曲の下書きを作る」で和音を並べてください。');
+  $('mui').textContent=q?`下書きの並びで ${L} を入れ替える`:`下書きの並びを ${L} に入れる`;$('mui').disabled=!d;$('muu').disabled=!old.length;$('muo').disabled=!q;$('mub').hidden=!q;
+  if(q){press('mua',i=>i===q.a);press('mur',i=>i===q.r);$('muw').setAttribute('aria-pressed',q.w);
+    $('muk').textContent=`白く塗った音は和音の音、枠だけの音は間をつなぐ音です。つなぐ音は、${L} の和音がいちばん多く収まる${KEY[keyOf(q.c.map(x=>x.v))]}の音階から選んでいます。`;roll(q)}
+  document.querySelectorAll('#muf button').forEach((b,i)=>{b.setAttribute('aria-pressed',FORM[i]===S.mu.f);b.disabled=!usable(FORM[i])});$('muz').setAttribute('aria-pressed',S.mu.z);
+  const ok=usable(S.mu.f),c0=ok&&S.mu.p[0].c[0].v;
+  $('mul').innerHTML=ok?[...S.mu.f].map((l,i)=>`<li ${mat&&mat.s===i?'class="on" aria-current="step"':''}><b>${l}</b>${S.mu.p['AB'.indexOf(l)].c.length}小節</li>`).join('')+(S.mu.z?`<li ${mat&&mat.i===-1?'class="on" aria-current="step"':''}><b>${label(c0)}</b>終わり</li>`:''):'';
+  $('mup').disabled=!ok;$('mup').textContent=mat&&!mat.solo?'止める':'曲を鳴らす';$('muq').disabled=!q;$('muq').textContent=mat&&mat.solo?'止める':`${L} だけ鳴らす`;
+}
+/* 旋律の図。4小節（狭い画面では2小節）ごとに折り返す。横は時間、縦は音の高さ */
+function roll(q){
+  const el=$('mug'),w=el.clientWidth;if(!w)return;const N=mel(q),all=N.flat().map(x=>x.m).filter(Boolean),lo=Math.min(...all,72)-1,hi=Math.max(...all,79)+1;
+  const per=w>=700?4:2,bw=w/per,px=6,top=34,H=top+(hi-lo)*px+22,h=Math.ceil(N.length/per)*(H+12),u=(bw-8)/8;
+  if(sel&&!N[sel[0]]?.[sel[1]])sel=null;el.style.height=h+'px';el.setAttribute('viewBox',`0 0 ${w} ${h}`);let o='';
+  N.forEach((b,i)=>{const X=i%per*bw,Y=Math.floor(i/per)*(H+12),on=mat&&mat.l==='AB'[cur]&&mat.i===i,v=q.c[i].v;
+    o+=`<rect x="${X+1}" y="${Y+1}" width="${bw-4}" height="${H-2}" rx="6" fill="#3a0813" stroke="${on?'#fff3df':'#741a2d'}" stroke-width="${on?3:1}"/><text x="${X+9}" y="${Y+21}" font-size="16" font-weight="700" fill="#fff3df">${label(v)}</text>`+[2,4,6].map(t=>`<path d="M${X+3+t*u} ${Y+30}V${Y+H-6}" stroke="#741a2d"/>`).join('');
+    b.forEach((x,j)=>{const s=sel&&sel[0]===i&&sel[1]===j,x0=X+4+x.t*u,W=x.d*u-3,y=Y+top+(hi-(x.m||(lo+hi)/2))*px;
+      o+=`<g class="n" data-n="${i}.${j}"><rect x="${x0}" y="${Y+28}" width="${W}" height="${H-32}" fill="transparent"/>`+(x.m?`<rect x="${x0}" y="${y-5}" width="${W}" height="11" rx="4" fill="${x.c?'#fff3df':'#5b1020'}" stroke="#fff3df" stroke-width="1.5"/>`:'')+(s?`<rect x="${x0-2}" y="${y-9}" width="${W+4}" height="19" rx="7" fill="none" stroke="#e8a077" stroke-width="3"/>`:'')+
+        `<text x="${x0+W/2}" y="${x.m?y+20:y+5}" text-anchor="middle" font-size="12" fill="#f0c9b4">${x.m?spell(v)[x.m%12]:'休'}</text></g>`})});
+  el.innerHTML=o;el.setAttribute('aria-label',`${'AB'[cur]} の旋律。`+N.map((b,i)=>label(q.c[i].v)+'：'+b.map(x=>x.m?nameIn(q.c[i].v,x.m):'休み').join('、')).join('。'));
+  const x=sel&&N[sel[0]][sel[1]],ed=sel&&sel.join('.') in q.e[q.r];
+  $('mun').textContent=x?`${sel[0]+1}小節目（${label(q.c[sel[0]].v)}）の ${x.m?nameIn(q.c[sel[0]].v,x.m)+(x.c?'。和音の音です。':'。間をつなぐ音です。'):'休み。'}${ed?'手で直した音です。':''}`:'図の音を押して選ぶと、高さを変えたり休みにしたりできます。';
+  document.querySelectorAll('#mux button').forEach(b=>{const k=b.dataset.k;b.disabled=k==='undo'?!ed:k==='rest'?!x||!x.m:k==='up'||k==='down'?!x||!step1(q,x,k==='up'?1:-1):false});
+}
+/* 選んだ音から1段上か下。使えるのは和音の音と音階の音 */
+function step1(q,x,d){const v=q.c[sel[0]].v,a=among(palette(v,keyOf(q.c.map(c=>c.v))));if(!x.m)return phrase(q.c.map(c=>c.v),q.r)[sel[0]][sel[1]].m;return d>0?a.find(m=>m>x.m):a.findLast(m=>m<x.m)}
+const heed=()=>{const q=sec(),x=mel(q)[sel[0]][sel[1]];if(!mat&&x.m)try{hitN(pitch(q.c[sel[0]].v,x.m),0,.7,.4)}catch(e){}};
+$('mua').innerHTML=ACC.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');$('mur').innerHTML=RHY.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
+$('muf').innerHTML=FORM.map((f,i)=>`<button data-i="${i}">${[...f].join(' ')}</button>`).join('');
+const pickB=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(+b.dataset.i);piece()}});
+pickB('mut',i=>{if(mat?.solo)stopP();cur=i;sel=null});pickB('mua',i=>sec().a=i);pickB('mur',i=>{sec().r=i;sel=null});pickB('muf',i=>{if(mat&&!mat.solo)stopP();S.mu.f=FORM[i]});
+$('muw').onclick=()=>{sec().w=!sec().w;piece()};$('muz').onclick=()=>{S.mu.z=!S.mu.z;piece()};
+$('muu').onclick=()=>{stopP();S.mu=JSON.parse(old.pop());sel=null;piece()};
+$('mui').onclick=()=>{stopP();save();const q=sec();S.mu.p[cur]=q?newPart(S.sg.c,q.a,q.w,q.r):newPart(S.sg.c,...(cur?[0,true,0]:[]));sel=null;if(!usable(S.mu.f))S.mu.f='A';piece()};
+$('muo').onclick=()=>{stopP();rec=false;put(newPart(sec().c).c);choose(0);piece()};
+$('mue').onclick=()=>{stopP();save();let v=PRE[7].v,at=null;const spot=v=>{const a=locate(v,net.G||lattice(2.5),at||[.5,.29],null);at=mid(core(v,a));return{v,at}},A=[4,5,6,7].map(i=>spot([...PRE[i].v])),B=[[9,1],[4,1],[5,0]].map(t=>spot(v=voice(t,v))).concat(spot([...PRE[7].v]));
+  S.mu={p:[newPart(A),newPart(B,0,true,0)],f:'AABA',z:true};cur=0;sel=null;piece()};
+$('mug').onclick=e=>{const g=e.target.closest('.n');if(!g)return;sel=g.dataset.n.split('.').map(Number);piece();heed()};
+$('mux').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=sec(),k=b.dataset.k,N=mel(q),E=q.e[q.r],F=N.flatMap((b,i)=>b.map((_,j)=>[i,j]));
+  if(k==='prev'||k==='next'){const i=sel?F.findIndex(f=>f.join()===sel.join()):k==='next'?-1:0;sel=F[(i+(k==='next'?1:-1)+F.length)%F.length]}
+  else{const id=sel.join('.'),x=N[sel[0]][sel[1]];if(k==='undo')delete E[id];else if(k==='rest')E[id]=0;else E[id]=step1(q,x,k==='up'?1:-1)}
+  piece();heed()};
+/* 1小節ずつ予約して鳴らす。途中で変えた伴奏や音は、次の小節から効く。solo なら、直している部分だけを1回鳴らす */
+function goM(solo){
+  try{audio();bus=ac.createGain();bus.connect(out)}catch(e){return}
+  const B=bus,l='AB'[cur];let i=0,t=ac.currentTime+.15;rec=false;
+  const list=()=>score(solo?{...S.mu,f:l,z:false}:S.mu),bar=()=>{
+    timers=[];const z=list()[i],u=30/S.sg.b;if(!z){stopP();return}
+    t=Math.max(t,ac.currentTime+.05);const at=t-ac.currentTime-.03,last=z.i===-1;
+    try{z.acc.forEach(x=>x.m.forEach(m=>hitN(pitch(z.v,m),at+x.t*u,x.d*u*(last?1.4:1),x.b?.4:.42/Math.sqrt(x.m.length+1),B)));z.mel.forEach(x=>x.m&&hitN(pitch(z.v,x.m),at+x.t*u,x.d*u*(last?1.4:1),x.t%4?.34:.42,B))}catch(e){}
+    timers.push(setTimeout(()=>{mat={...z,solo};aim=z.at;S.v=[...z.v];show();piece();ring=performance.now()+8000*u;ask()},at*1000));
+    t+=8*u*(last?1.4:1);i++;timers.push(setTimeout(bar,(t-ac.currentTime)*1000-(i<list().length?120:-200)))};
+  mat={i:-2,s:-2,solo};bar();piece();
+}
+$('mup').onclick=()=>{const on=mat&&!mat.solo;stopP();if(!on){prog();goM(false)}};$('muq').onclick=()=>{const on=mat?.solo;stopP();if(!on){prog();goM(true)}};
+
 /* ---- 起動 ---- */
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 function start(d){
   if(d&&Array.isArray(d.v)){S={...S,...d};if(!TB[S.tb])S.tb=0;$('cent').value=S.cent}
   face2();$('tilt').value=S.tilt;$('sgb').value=S.sg.b;$('tnk').value=S.key;show();curve();VW.forEach(V=>rc.observe(V.cv));
-  const rs=new ResizeObserver(()=>{ladder();curve();prog();tonnetz();tube()});rs.observe($('lad'));
+  const rs=new ResizeObserver(()=>{ladder();curve();prog();tonnetz();tube();piece()});rs.observe($('lad'));
   $('kw').scrollLeft=($('keys').offsetWidth-$('kw').clientWidth)*.62;
   document.fonts?.ready.then(ask);
   if(d&&d.v)TV[S.view]=S.tilt;else if(!calm){const z=S.tilt;S.tilt=0;glide(z,500,1500)}

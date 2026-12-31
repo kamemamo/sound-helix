@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=html.indexOf('const NN='),b=html.indexOf('/* ---- 螺旋 ---- */');
 assert.ok(a>0&&b>a,'計算部分の目印が index.html に見つからない');
 const M=new Function('matchMedia',html.slice(a,b)+`
-return{PG,ch,KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
+return{RHY,ACC,FORM,keyOf,palette,phrase,backing,score,PG,ch,KIND,build,ahead,course,chord,flipOf,wrap,TILES,STRIP,tile,UNTIE,TLO,THI,lift,lead,VLO,VHI,locate,core,role,goals,mid,low,tune,fill,lattice,at:net12,tri,moves,voice,triad,place,gap,TB,pair,UNIT,PRE,hz,fr,rough,label,spell,count(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return[HIT.length,BAD.length]},weak(v,tb=0){S.v=v;S.tb=tb;analyse();S.tb=0;return WEAK.map(q=>q.a.k+'-'+q.b.k).sort()}}`)(()=>({matches:true}));
 
 const near=(x,y,e=.06)=>assert.ok(Math.abs(x-y)<=e,`${x} が ${y} と合わない`);
 const WANT={'五度 C–G':[16.8,14.2],'長三度 C–E':[50.6,43.7],'三全音 C–F♯':[49.6,49.6],'半音 C–C♯':[100,96.6],
@@ -129,3 +129,17 @@ test('働きとざらつきの突き合わせ',()=>{const z=v=>M.rough(M.fr(v,fa
   assert.deepEqual(['C','Am','F'].map(n=>Math.round(z(c(n)))),[38,36,35])});
 test('ページは音、理論、突き合わせの順に並ぶ',()=>{const at=['hero"','ladder"','curve"','net"','shapes"','prog"','hist"','lim"'].map(k=>html.indexOf('<section class="band '+k));
   assert.ok(at.every((x,i)=>x>0&&(!i||x>at[i-1])),at.join())});
+/* 曲にする：24の三和音と11種類の和音を混ぜた並びでも、決まりを守る */
+const LINES=[[[60,64,67],[60,64,69],[60,65,69],[59,62,65,67]],[[60,64,67],[59,64,68],[60,64,69],[57,62,65],[60,65,69]],...Array.from({length:12},(_,r)=>M.KIND.map(z=>M.build(r,z[2])))];
+test('曲の旋律',()=>{for(const c of LINES)M.RHY.forEach(([n],r)=>{const k=M.keyOf(c),N=M.phrase(c,r);assert.equal(N.length,c.length);
+  N.forEach((b,i)=>{const pc=c[i].map(m=>m%12);assert.equal(b[0].t,0);assert.ok(b[0].c,'小節の頭は和音の音');
+    b.forEach((x,j)=>{assert.ok(x.m>=62&&x.m<=88);assert.ok(x.d>0&&x.t+x.d<=(b[j+1]?.t??8),'音が重なる');assert.equal(x.c,pc.includes(x.m%12));
+      if(!x.c)assert.ok(M.palette(c[i],k).includes(x.m%12),'つなぐ音は音階から');if(j)assert.notEqual(x.m,b[j-1].m,n+'で同じ音が続く')});
+    if(i%4===3||i===c.length-1)assert.deepEqual([b.length,b[0].d],[1,6],'息をつく小節')})});
+  assert.equal(M.keyOf(LINES[0]),0);assert.equal(M.keyOf([[57,60,64],[53,57,60],[55,59,62]]),0);assert.equal(M.keyOf([[55,59,62],[57,62,66]]),7);
+  assert.ok(!M.palette([59,64,68],0).includes(7)&&M.palette([59,64,68],0).includes(8),'E の上では G を外して G♯ を使う')});
+test('曲の伴奏',()=>{for(const c of LINES.flat())M.ACC.forEach((_,a)=>{for(const w of [true,false]){const o=M.backing(c,a,w);assert.equal(o.some(x=>x.b),w);
+  for(const x of o){assert.ok(x.t>=0&&x.t+x.d<=8);if(x.b)assert.ok(x.m[0]>=36&&x.m[0]<=47&&c.some(m=>m%12===x.m[0]%12));else x.m.forEach(m=>assert.ok(c.includes(m)))}}})});
+test('曲の構成と、手で直した音',()=>{const P=(c,r,e={})=>({c:c.map(v=>({v,at:null})),a:2,w:true,r,e:M.RHY.map((_,i)=>i===r?e:{})}),A=P(LINES[0],2,{'0.1':0,'1.0':76}),B=P(LINES[1],0);
+  const o=M.score({p:[A,B],f:'AABA',z:true});assert.equal(o.map(b=>b.l).join(''),'AAAA'+'AAAA'+'BBBBB'+'AAAA'+'A');assert.equal(o.at(-1).i,-1);assert.deepEqual(o.at(-1).v,LINES[0][0]);assert.equal(o.at(-1).mel[0].m%12,0);
+  assert.equal(o[0].mel[1].m,0,'休み');assert.equal(o[5].mel[0].m,76,'くり返しにも効く');assert.equal(M.score({p:[A,null],f:'ABA',z:false}).length,8);assert.equal(M.score({p:[null,null],f:'A',z:true}).length,0)});
