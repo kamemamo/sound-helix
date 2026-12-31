@@ -19,9 +19,9 @@
 | Drobisch（19世紀半ば）、[Shepard (1982)](https://en.wikipedia.org/wiki/Pitch_space) | 音高の螺旋モデル | 二次資料と要旨 |
 | [Tymoczko (2006)](https://doi.org/10.1126/science.1126287) | 和音の距離を、構成音の動く量で測る | 紹介記事 |
 | [Herremans & Chew (2016)](https://core.ac.uk/download/77040497.pdf) | 螺旋モデルから調性の緊張を3通りに数値化 | 要旨 |
-| [Plomp & Levelt (1965)](https://www.mpi.nl/publications/item66382/tonal-consonance-and-critical-bandwidth) | 純音2つは臨界帯域の約1/4離れたとき最も不協和 | 要旨 |
+| [Plomp & Levelt (1965)](https://pubmed.ncbi.nlm.nih.gov/5831012/) | 純音2つは臨界帯域の約1/4離れたとき最も不協和 | 要旨 |
 | [McDermottほか (2010)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2885564) | うなりより調波性が協和の好みをよく予測 | 本文（要約経由） |
-| [McDermottほか (2016)](https://pubmed.ncbi.nlm.nih.gov/27409816/) | チマネの人々は協和音と不協和音を同程度に心地よいと評価 | 要旨 |
+| [McDermottほか (2016)](https://pubmed.ncbi.nlm.nih.gov/27409816/) | アマゾンの先住民社会、チマネの人々は協和音と不協和音を同程度に心地よいと評価。同じボリビアでも都市や町の住民は協和音を好んだ | 要旨 |
 | [Harrison & Pearce (2020)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7032667) | 協和は干渉、周期性・調波性、文化的な慣れの組み合わせ | 本文の一部（要約経由） |
 | [Marjiehほか (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11258268) | 音色で協和の山が動く。整数比からのわずかなずれが好まれる | 本文の一部（要約経由） |
 
