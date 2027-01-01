@@ -6,6 +6,10 @@
 
 最初は音量を控えめにしてお使いください。
 
+**もう1つのページ「和音のかたち」（試作）: https://kamemamo.github.io/sound-helix/tonnetz.html**
+
+2音から5音までの和音を、三角形の網（トネッツ）の上の形として選び、動かし、並べて、和音の流れを作ります。旋律と伴奏を付けて通して聴き、MIDIで保存できます。並びは、使っているブラウザの中にだけ残ります。
+
 ## 見方
 
 角度が音名、高さが周波数です。真上から見れば12音の円、横から見れば、1オクターブで1周する螺旋になります。同じ和音を、2つの見方で切り替えられます。
@@ -33,7 +37,7 @@
 
 ## 手元で動かす
 
-ビルドは要りません。ページは `index.html` の1ファイルで、外部から読むのは Google Fonts だけです。
+ビルドは要りません。ページは `index.html` と `tonnetz.html` で、それぞれ1ファイルで動きます。外部から読むのは Google Fonts だけです。
 
 ```bash
 git clone https://github.com/kamemamo/sound-helix.git
@@ -53,10 +57,11 @@ node --test
 
 | ファイル | 内容 |
 |---|---|
-| [`index.html`](index.html) | ページ本体 |
+| [`index.html`](index.html) | 「音の螺旋と心地よさ」のページ |
+| [`tonnetz.html`](tonnetz.html) | 「和音のかたち」のページ |
 | [`SPEC.md`](SPEC.md) | 仕様、計算式、基準値、分かっている問題 |
 | [`docs/research.md`](docs/research.md) | 先行研究と出典、それぞれをどこまで読んだか |
-| [`tests/model.test.mjs`](tests/model.test.mjs) | 計算のテスト |
+| [`tests/`](tests) | 2つのページの計算のテスト |
 
 ## 確認の状況
 
