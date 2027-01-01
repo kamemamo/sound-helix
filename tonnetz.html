@@ -41,7 +41,7 @@ header{display:grid;gap:8px}
 .seq{display:grid;gap:10px;border-top:4px solid var(--copper);padding-top:12px}.seq .row:first-child h2{margin-right:auto}
 #list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}#list button{border-radius:8px;padding:6px 10px;display:grid;justify-items:center;line-height:1.3;min-width:64px}
 #list small{font-size:12px;opacity:.8;font-weight:400}#list button.cue{background:var(--mint);color:#05382a;border-color:var(--mint)}
-#empty{min-height:58px}#exs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#exs[hidden]{display:none}#exs button{border-radius:8px;padding:8px 12px;text-align:left;line-height:1.4}#exs small{display:block;font-size:12px;color:var(--soft)}.tune{display:grid;gap:10px;border-top:1px solid var(--copper);padding-top:12px}.opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.opt>span{font-size:14px;min-width:3em}.opt button{border-radius:8px;padding:6px 10px}
+#empty{min-height:58px}#exs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#exs[hidden]{display:none}#exs h3{grid-column:1/-1;font-size:15px;margin:4px 0 0}#exs button{border-radius:8px;padding:8px 12px;text-align:left;line-height:1.4}#exs small{display:block;font-size:12px;color:var(--soft)}.tune{display:grid;gap:10px;border-top:1px solid var(--copper);padding-top:12px}.opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.opt>span{font-size:14px;min-width:3em}.opt button{border-radius:8px;padding:6px 10px}
 #roll{width:100%;height:150px;background:var(--deep);border-radius:6px}#roll .n{cursor:pointer}#edit{display:grid;gap:10px}#edit[hidden]{display:none}#info{min-height:1.7em}.vol{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:14px}
 @media(min-width:960px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}header{grid-column:1/-1}}
 /* 1列のときは、網のすぐ下に「動かす」を置き、並び、形の選択の順にする */
@@ -91,7 +91,7 @@ header{display:grid;gap:8px}
   <p id="say"></p>
   <div class="row"><button id="turn">180°回す</button><span id="turnTo" class="fine"></span></div>
   <label class="vol">音量<input type="range" id="vol" min="0" max="100" value="60"></label>
-  <p class="fine">平均律の音名で描いた網です。形の近さは、響きの良し悪しを表すものではありません。行き先は統計ではなく、選んだ例です。働きの分け方はリーマン、調に行き先のない和音の進み方はプラウトにもとづき、九の和音などへはこのページで広げました（出典は下のページ）。<br><a href="index.html">音の螺旋と心地よさ</a>の三角形の網から作りました。</p>
+  <p class="fine">平均律の音名で描いた網です。形の近さは、響きの良し悪しを表すものではありません。行き先は統計ではなく、選んだ例です。働きの分け方はリーマン、調に行き先のない和音の進み方はプラウトにもとづき、短調のドミナントには導音を持つ長三和音を使います。九の和音などへはこのページで広げました（長調の出典は下のページ、短調の出典は<a href="https://github.com/kamemamo/sound-helix/blob/main/docs/research.md">研究の記録</a>）。<br><a href="index.html">音の螺旋と心地よさ</a>の三角形の網から作りました。</p>
 </section>
 </main>
 <script>
@@ -161,28 +161,37 @@ function moves(pcs,root){const o=[],seen=new Set([keyOf(pcs)]);
   for(const d of[1,2])pcs.forEach((p,i)=>{for(const s of[d,-d]){const t=pcs.map((x,k)=>k===i?pc12(x+s):x),id=keyOf(t);
     if(seen.has(id)||new Set(t).size<pcs.length)continue;const c=lookup(t,root);if(!c)continue;seen.add(id);o.push({...c,i,step:s})}});
   return o}
-/* 長調での働き。主・属・下と、それぞれの平行和音（仲間）。「音の螺旋と心地よさ」と同じ分け方。[根音の位置, 短三和音か] */
-const KEY=['ハ長調（C）','変ニ長調（D♭＝C♯）','ニ長調（D）','変ホ長調（E♭）','ホ長調（E）','ヘ長調（F）','嬰ヘ長調（F♯）','ト長調（G）','変イ長調（A♭）','イ長調（A）','変ロ長調（B♭）','ロ長調（B）'];
+/* 調。0〜11 は長調、12〜23 は短調で、12 で割った余りが主音。
+   働きは主・属・下と、それぞれの平行和音（仲間）に分ける。長調は「音の螺旋と心地よさ」と同じ。[根音の位置, 短三和音か]
+   短調は、リーマンの °T・°D・°S とその平行和音に、導音を持つ長三和音の属（D+）を加えたもの。2 は、導音を持たない短三和音の属（°D） */
+const KEY=['ハ長調（C）','変ニ長調（D♭＝C♯）','ニ長調（D）','変ホ長調（E♭）','ホ長調（E）','ヘ長調（F）','嬰ヘ長調（F♯）','ト長調（G）','変イ長調（A♭）','イ長調（A）','変ロ長調（B♭）','ロ長調（B）',
+  'ハ短調（Cm）','嬰ハ短調（C♯m）','ニ短調（Dm）','変ホ短調（E♭m）','ホ短調（Em）','ヘ短調（Fm）','嬰ヘ短調（F♯m）','ト短調（Gm）','嬰ト短調（G♯m＝A♭m）','イ短調（Am）','変ロ短調（B♭m）','ロ短調（Bm）'];
 const ROLE={'0,0':['主'],'7,0':['属'],'5,0':['下'],'9,1':['主',1],'2,1':['下',1],'4,1':['属',1]};
-const role=(r,q,key)=>ROLE[pc12(r-key)+','+q]||null;
+const MROLE={'0,1':['主'],'7,0':['属'],'5,1':['下'],'3,0':['主',1],'8,0':['下',1],'10,0':['属',1],'7,1':['属',2]};
+const role=(r,q,key)=>(key>11?MROLE:ROLE)[pc12(r-key)+','+q]||null;
+/* 同じ音階を使う長調（平行長調）の主音 */
+const rel=k=>k>11?pc12(k+3):k;
 const GO={'主':[[5,0,'離れる'],[7,0,'ドミナントへ'],[9,1,'仲間へ']],'属':[[0,0,'解決する',1],[9,1,'解決をかわす']],'下':[[7,0,'ドミナントへ'],[2,1,'仲間へ'],[0,0,'戻る']],
   '主1':[[2,1,'離れる'],[5,0,'離れる']],'下1':[[7,0,'ドミナントへ']],'属1':[[9,1,'主の仲間へ'],[5,0,'離れる']]};
+const MGO={'主':[[5,1,'離れる'],[7,0,'ドミナントへ'],[3,0,'仲間へ']],'属':[[0,1,'解決する',1],[8,0,'解決をかわす']],'下':[[7,0,'ドミナントへ'],[8,0,'仲間へ'],[0,1,'戻る']],
+  '主1':[[8,0,'離れる'],[5,1,'離れる']],'下1':[[7,0,'ドミナントへ']],'属1':[[3,0,'主の仲間へ'],[5,1,'離れる']],'属2':[[7,0,'ドミナントへ'],[5,1,'離れる'],[10,0,'仲間へ']]};
 const ix=s=>KINDS.findIndex(k=>k.s===s);
-/* 調の中の和音に、いまの和音と同じ数だけ音を積む。九の和音を積むと調から外れる iii だけは、4音で止める。n が3以下なら三和音 */
-function dress(r,q,key,n){const d=pc12(r-key);if(n<4)return ix(q?'min':'maj');if(n<5||d===4)return ix(q?'m7':d===7?'7':'maj7');return ix(q?'m9':d===7?'9':'maj9')}
+/* 調の中の和音に、いまの和音と同じ数だけ音を積む。長調の iii と短調の属は、調の音で積むと短9度になり、その和音がこのページにないので、4音で止める。n が3以下なら三和音 */
+function dress(r,q,key,n){const d=pc12(r-key),m=key>11;if(n<4)return ix(q?'min':'maj');const v=d===7||m&&d===10;if(n<5||d===(m?7:4))return ix(q?'m7':v?'7':'maj7');return ix(q?'m9':v?'9':'maj9')}
 /* よくある行き先の例。go は解決（太い矢印）。4音・5音の和音は、もとの三和音の働きで扱う。調に行き先がない和音は、根音が4度上へ進む。
-   決め方は「音の螺旋と心地よさ」の goals() と ahead() と同じで、6・add9・九の和音・7sus4 へ広げたのと、行き先の音の数をそろえたのは、このページでの扱い */
+   長調の決め方は「音の螺旋と心地よさ」の goals() と ahead() と同じ。短調は MGO で、ii° は下の仲間として属へ進む。6・add9・九の和音・7sus4 へ広げたのと、行き先の音の数をそろえたのは、このページでの扱い */
 function ahead(j,r,key){
   const k=KINDS[j],n=k.i.length,x=k.i.map(i=>i%12),o=[];if(key<0||n<3)return{o:null,to:o};
   const inn=p=>[0,1].map(q=>[pc12(p),q]).find(z=>role(...z,key)),add=(p,w,go,alt)=>{const z=inn(p);o.push({r:pc12(p),j:z?dress(...z,key,n):alt,w,go:go?1:0})};
   const open=n<4?ix('maj'):n<5?ix('7'):ix('9');
   if(k.s==='sus4'||k.s==='sus2'){const t=pc12(r+(k.s==='sus2'?7:0)),z=inn(t);return{o:null,to:[{r:t,j:ix(z&&z[1]?'min':'maj'),w:'4度が3度へ',go:0}]}}
   if(k.s==='7sus4')return{o:null,to:[{r,j:ix('7'),w:'4度が3度へ',go:0}]};
+  if(key>11&&x.includes(3)&&x.includes(6)&&k.s!=='dim7'&&r===pc12(key+2)){add(key+7,'ドミナントへ',0);return{o:['下',1],to:o}}
   if(x.includes(3)&&x.includes(6)){if(k.s!=='dim7'&&r!==pc12(key+11))add(r+5,'4度上へ',0,open);add(r+1,'半音上へ',0,ix('maj'));return{o:null,to:o}}
   if(k.s==='aug'){add(r+5,'4度上へ',0,open);return{o:null,to:o}}
   const q=x.includes(3)?1:0,f=role(r,q,key),dom=x.includes(4)&&x.includes(10);
   if(!q&&(!f||dom)&&!(f&&f[0]==='属')&&inn(r+5)){add(r+5,'解決する',1);return{o:f,lead:1,to:o}}
-  if(f)GO[f.join('')].forEach(([d,m,w,go])=>o.push({r:pc12(key+d),j:dress(pc12(key+d),m,key,n),w,go:go?1:0}));
+  if(f)(key>11?MGO:GO)[f.join('')].forEach(([d,m,w,go])=>o.push({r:pc12(key+d),j:dress(pc12(key+d),m,key,n),w,go:go?1:0}));
   else add(r+5,'4度上へ',0,open);
   return{o:f,to:o}}
 /* 黒鍵の♯と♭を、和音の中での度数に合わせて選ぶ。白鍵は E♯ や C♭ にせず、そのままの名前で書く */
@@ -204,23 +213,26 @@ const voices=L=>{const o=[];for(const x of L)o.push(lead(o.at(-1)||[55,60,64,67]
    1小節は4拍で、時刻と長さは半拍を1とする（1小節＝8）。RHY は [名前, [始まり, 1なら和音の音を置く要の音]] */
 const RHY=[['ゆったり',[[0,1],[4,1]]],['歩く',[[0,1],[2,0],[4,1],[6,0]]],['弾む',[[0,1],[3,0],[4,1],[6,0]]],['ずらす',[[0,1],[3,1],[6,0]]]];
 const ACC=['伸ばす','刻む','分散和音','低音と交互'];
-const SCALE=[0,2,4,5,7,9,11],inKey=(p,k)=>SCALE.includes(pc12(p-k));
-/* 並びの和音がいちばん多く収まる長調。同じなら、先頭の和音が主和音（か、平行短調の主和音）になる調にする */
-function homeKey(L){const f=L[0],q=pcsOf(f).includes(pc12(f.r+3)),h=k=>L.reduce((n,x)=>n+pcsOf(x).filter(p=>inKey(p,k)).length,0)+(!q&&f.r===k||q&&f.r===pc12(k+9)?.5:0);
-  let b=0;for(let k=1;k<12;k++)if(h(k)>h(b))b=k;return b}
-/* 和音の上で使う音名。和音の音と音階の音。ただし、和音が調にない音を含むときは、その半音隣の音階の音を外す */
-function palette(c,k){const out=c.filter(p=>!inKey(p,k));return[...Array(12).keys()].filter(p=>c.includes(p)||inKey(p,k)&&!out.some(o=>[1,11].includes(pc12(p-o))))}
+const SCALE=[0,2,4,5,7,9,11],inKey=(p,k)=>SCALE.includes(pc12(p-rel(k)));
+/* 並びの和音がいちばん多く収まる調。平行調どうしは音階が同じなので、先頭が主和音か、属から主和音へ進む所があるかで決め、それも同じなら長調にする。
+   短調の主和音に長7度が付いたとき（mM7）だけは、導音も収まる音に数える */
+function homeKey(L){const P=L.map(pcsOf),h=k=>{const t=pc12(k),m=k>11,has=(i,...d)=>d.every(x=>P[i].includes(pc12(t+x))),T=i=>L[i].r===t&&has(i,m?3:4,7);
+    return L.reduce((n,x,i)=>n+P[i].filter(p=>inKey(p,k)).length+(m&&T(i)&&has(i,11)),0)+(T(0)?.5:0)+(L.some((x,i)=>x.r===pc12(t+7)&&has(i,7,11,2)&&T((i+1)%L.length))?.3:0)};
+  let b=0;for(let k=1;k<24;k++)if(h(k)>h(b)+1e-9)b=k;return b}
+/* 和音の上で使う音名。和音の音と音階の音。ただし、和音が調にない音を含むときは、その半音隣の音階の音を外す。短調の導音のときは、主音は残す */
+function palette(c,k){const out=c.filter(p=>!inKey(p,k));return[...Array(12).keys()].filter(p=>c.includes(p)||inKey(p,k)&&!out.some(o=>pc12(o-p)===1||pc12(p-o)===1&&!(k>11&&o===pc12(k-1))))}
 const MLO=65,MHI=88,among=(pcs,ok=()=>true)=>{const a=[];for(let m=MLO;m<=MHI;m++)if(pcs.includes(m%12)&&ok(m))a.push(m);return a};
 const close=(a,x)=>a.reduce((b,n)=>Math.abs(n-x)<=Math.abs(b-x)?n:b);
 /* 小節の頭の音。直前の和音になかった音のうち、いまの旋律にいちばん近いもの。先頭の直前は最後の和音とみなす */
 function tune(C){let m=74;return C.map((c,i)=>{const old=C.at(i-1),mv=c.filter(p=>!old.includes(p));
   return m=among(mv.length?mv:c,n=>n>=67&&n<=84).reduce((b,n)=>Math.abs(n-m)<Math.abs(b-m)?n:b)})}
 /* 旋律。小節ごとに {t, d, m, c: 和音の音か, own: 手で直した音か}。もう1つの要は次の頭との中ほどにある和音の音、残りは前後の要の間にある音階の音。
+   短調で、5番目の音と導音の間をつなぐときは、6番目の音を半音上げる（プラウト §317）。
    4小節ごとと最後の小節は、頭の音を伸ばして2つ休む。手で直した音は、和音ごとに x.e[リズム][番号] に持つ（0 は休み） */
 function phrase(L,r){const k=homeKey(L),C=L.map(pcsOf),M=tune(C);
   return L.map((x,i)=>{const pc=C[i],to=M[(i+1)%L.length],P=i%4===3||i===L.length-1?[[0,1]]:RHY[r][1],end=P!==RHY[r][1];
     const n=P.map(([t,s],j)=>({t,d:end?6:(P[j+1]?.[0]??8)-t,m:j?s?close(among(pc,m=>m!==M[i]),(M[i]+to)/2):null:M[i]}));
-    n.forEach((y,j)=>{if(y.m===null){const a=n[j-1].m,b=n[j+1]?.m??to;y.m=close(among(palette(pc,k),m=>m!==a&&m!==b),(a+b)/2)}});
+    n.forEach((y,j)=>{if(y.m===null){const a=n[j-1].m,b=n[j+1]?.m??to,up=k>11&&Math.abs(a-b)===4&&pc12(Math.max(a,b)-k)===11&&pc.includes(pc12(k-1));y.m=up?(a+b)/2:close(among(palette(pc,k),m=>m!==a&&m!==b),(a+b)/2)}});
     return n.map((y,j)=>{const h=x.e?.[r]?.[j],m=h??y.m;return{...y,m,c:pc.includes(m%12),own:h!=null}})})}
 /* 伴奏。v は和音の高さ、r は根音。{t, d, m: 音の組, b: 低音か} */
 function backing(v,r,a){const o=[],A=(t,d,m,b=false)=>o.push({t,d,m,b}),low=[36+r];
@@ -240,21 +252,23 @@ function midi(bars,bpm){
   const T=[track('Song',[[0,0,[255,81,3,...num(Math.round(6e7/bpm),3)]],[0,0,[255,88,4,4,2,24,8]],...bars.map((b,i)=>[i*1920,1,text(6,title(b.x.j,b.x.r).replaceAll('♯','#').replaceAll('♭','b').replaceAll('–','-'))])]),
     ...(mel.length?[track('Melody',mel)]:[]),track('Chords',notes(1,b=>acc(b,false))),track('Bass',notes(2,b=>acc(b,true)))];
   return new Uint8Array([...enc('MThd'),...num(6,4),...num(1,2),...num(T.length,2),...num(480,2),...T.flat()])}
-/* 並びの例。[名前, 和音（種類と、主音からの半音）, 見どころ]。見どころの {n} は n 番目の和音の名前 */
+/* 並びの例。[名前, 和音（種類と、主音からの半音）, 見どころ, 短調か]。短調の例も、平行長調の主音から数える。見どころの {n} は n 番目の和音の名前 */
 const EX=[
   ['離れて戻る','maj7 0,m7 9,m7 2,7 7','{1}から先は、根音が左へ1歩ずつ進み、{0}へ戻ります。'],
   ['5音で左へ','m9 2,9 7,maj9 0,69 0','5音の大きな形が左へ1歩ずつ進みます。最後の2つは、根音が同じで形だけが変わります。'],
-  ['左へ歩き続ける','m7 9,m7 2,7 7,maj7 0,maj7 5,m7b5 11,7 4,m7 9','根音が左へ1歩ずつ進みます。{4}から{5}だけは、遠くへ飛びます。'],
+  ['左へ歩き続ける','m7 9,m7 2,7 7,maj7 0,maj7 5,m7b5 11,7 4,m7 9','根音が左へ1歩ずつ進みます。{4}から{5}だけは、遠くへ飛びます。',1],
   ['王道進行','maj7 5,7 7,m7 4,m7 9','日本でこう呼ばれる並びです。主の和音{t}を一度も鳴らさずに回ります。'],
   ['カノン進行','maj 0,maj 7,min 9,min 4,maj 5,maj 0,maj 5,maj 7','パッヘルベルのカノンで知られる並びです。{0}→{1}、{2}→{3}、{4}→{5}が、どれも右へ1歩です。'],
-  ['短調の流れ','m7 9,m7 2,m7b5 11,7 4','{2}と{3}は、互いに180°回した形です。'],
-  ['1音ずつ下がる','min 9,mM7 9,m7 9,m6 9','根音は動きません。1音だけが半音ずつ下がっていきます。'],
+  ['短調の流れ','m7 9,m7 2,m7b5 11,7 4','{2}と{3}は、互いに180°回した形です。',1],
+  ['1音ずつ下がる','min 9,mM7 9,m7 9,m6 9','根音は動きません。1音だけが半音ずつ下がっていきます。',1],
+  ['階段を下りる','min 9,maj 7,maj 5,maj 4','根音が1段ずつ下ります。{3}は、導音を持つドミナントで、先頭の{0}へ解決します。',1],
+  ['解決をかわす','min 9,min 2,7 4,maj 5,min 2,m7b5 11,7 4,min 9','{2}は、1度目は{3}へ進んで解決をかわし、2度目は{7}へ解決します。',1],
   ['寄り道する','maj7 0,7 4,m7 9,7 0,maj7 5,7 2,7 7,maj7 0','{1}、{3}、{5}が、それぞれ次の和音へ左へ1歩で向かう、臨時のドミナントです。'],
   ['減七でつなぐ','maj7 0,dim7 1,m7 2,dim7 3,m7 4,m7 9,m7 2,7 7','まっすぐな形の{1}と{3}が、半音上の和音へつなぎます。つないだ先と共通する音はありません。'],
   ['線から三角へ','sus2 0,maj 0,sus2 5,maj 5,sus4 7,maj 7,sus4 0,maj 0','まっすぐな形が、同じ根音の三角形に変わります。動くのは1音だけです。'],
   ['長三度で巡る','maj7 0,7 3,maj7 8,7 11,maj7 4,7 7','{0}、{2}、{4}の根音が、長三度ずつ下へ移ります。3回で、同じ名前の和音に戻ります。']
 ];
-/* 例を、長調 key に移して並びにする。P は置き始める場所の近く */
+/* 例を、長調 key（短調の例なら、その平行短調）に移して並びにする。P は置き始める場所の近く */
 function example(n,key,P){const L=[];for(const w of EX[n][1].split(',')){const[s,d]=w.split(' '),j=ix(s),r=pc12(+d+key);P=settle(j,r,P);L.push({j,r,P})}
   return{L,say:EX[n][2].replace(/\{(\w)\}/g,(_,i)=>` ${i==='t'?title(ix('maj7'),key):title(L[i].j,L[i].r)} `).replace(/ ([、。])/g,'$1').replace(/([、。]) /g,'$1').replace(/^ /,'').replace(/  /g,' ')}}
 /* ---- 画面 ---- */
@@ -363,7 +377,7 @@ function panel(){const k=KINDS[S.j],n=k.i.length;
   $('turnTo').textContent=t?`→ ${title(t.j,t.r)}（${t.j===S.j?'回しても同じ種類です':KINDS[t.j].t}）`:'回した形には、このページで使う名前がありません。';
   const kn=K<0?'':KEY[K].split('（')[0];
   $('goal').innerHTML=A.to.map((z,i)=>`<button data-i="${i}"${z.go?' class="strong"':''}>${title(z.j,z.r)}<small>${z.w}</small></button>`).join('');
-  $('goalT').textContent=K<0?'調を選ぶと、行き先の例が矢印で出ます。':n<3?'3音以上の和音を選ぶと、行き先の例が出ます。':A.lead?`${kn}の和音へ向かう、臨時のドミナントとして使えます。`:A.o?`${kn}での働きは「${A.o[0]}」${A.o[1]?'の仲間':''}です。`:`${kn}での決まった働きはありません。進み方の例です。`;
+  $('goalT').textContent=K<0?'調を選ぶと、行き先の例が矢印で出ます。':n<3?'3音以上の和音を選ぶと、行き先の例が出ます。':A.lead?`${kn}の和音へ向かう、臨時のドミナントとして使えます。`:A.o?`${kn}での働きは「${A.o[0]}」${A.o[1]===1?'の仲間です。':A.o[1]?'です。主音の半音下の音（導音）を持たない形です。':'です。'}`:`${kn}での決まった働きはありません。進み方の例です。`;
   const M=moves(S.P.map(p=>pcAt(...p)),S.r);
   $('mv').innerHTML=M.map((x,i)=>{const a=pcAt(...S.P[x.i]),b=pc12(a+x.step),iv=KINDS[x.j].i.find(z=>z%12===pc12(b-x.r));return`<button data-i="${i}">${title(x.j,x.r)}<small>${order[x.i]}→${spell(x.j,x.r,iv)} ${Math.abs(x.step)>1?'全音':'半音'}</small></button>`}).join('');
   $('mv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=M[b.dataset.i],keepB=document.activeElement===b;go(x);if(keepB)$('mv').querySelector('button')?.focus({preventScroll:true})}}
@@ -395,7 +409,7 @@ function ring(gap=0,len=2.2){stop();try{const a=audio(),t=a.currentTime+.03;hush
 /* ---- 並び ---- */
 const save=()=>{try{localStorage.setItem('tonnetz',JSON.stringify({Q:Q.map(x=>({s:KINDS[x.j].s,r:x.r,P:x.P,e:x.e})),mr,ma,bpm:+$('bpm').value,key:K}))}catch(e){}};
 function load(){try{const d=JSON.parse(localStorage.getItem('tonnetz'));if(!d)return;
-  Q=d.Q.map(x=>({j:KINDS.findIndex(k=>k.s===x.s),r:x.r,P:x.P,e:x.e})).filter(x=>x.j>=0&&x.P.length===KINDS[x.j].i.length&&keyOf(x.P.map(p=>pcAt(...p)))===keyOf(KINDS[x.j].i.map(i=>i+x.r))).slice(0,32);if(d.bpm)$('bpm').value=d.bpm;if(RHY[d.mr])mr=d.mr;if(ACC[d.ma])ma=d.ma;if(Number.isInteger(d.key)&&d.key>=-1&&d.key<12)K=d.key}catch(e){Q=[]}}
+  Q=d.Q.map(x=>({j:KINDS.findIndex(k=>k.s===x.s),r:x.r,P:x.P,e:x.e})).filter(x=>x.j>=0&&x.P.length===KINDS[x.j].i.length&&keyOf(x.P.map(p=>pcAt(...p)))===keyOf(KINDS[x.j].i.map(i=>i+x.r))).slice(0,32);if(d.bpm)$('bpm').value=d.bpm;if(RHY[d.mr])mr=d.mr;if(ACC[d.ma])ma=d.ma;if(Number.isInteger(d.key)&&d.key>=-1&&d.key<24)K=d.key}catch(e){Q=[]}}
 function keep(){past.push({Q:[...Q],sel});past=past.slice(-50)}
 const now=()=>({j:S.j,r:S.r,P:S.P.map(p=>[...p])});
 function list(){$('empty').hidden=!!Q.length;$('exT').hidden=!said;$('exT').textContent=said;$('list').hidden=!Q.length;
@@ -408,14 +422,17 @@ $('add').onclick=()=>{stop();keep();const i=sel<0?Q.length:sel+1;Q.splice(i,0,no
 $('swap').onclick=()=>{stop();keep();Q[sel]=now();changed()};
 $('cut').onclick=()=>{stop();keep();Q.splice(sel,1);sel=Math.min(sel,Q.length-1);changed()};
 $('clear').onclick=()=>{stop();keep();Q=[];sel=-1;mn=null;changed();$('undo').focus({preventScroll:true})};
-$('undo').onclick=()=>{stop();const o=past.pop();if(!o)return;Q=o.Q;sel=o.sel;changed()};
+$('undo').onclick=()=>{stop();const o=past.pop();if(!o)return;Q=o.Q;sel=o.sel;if(o.K!=null){K=o.K;$('key').value=K;aim();samples();panel()}changed()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();const i=+b.dataset.i;sel=i;show(Q[i]);ring();list();$('list').querySelectorAll('button')[i].focus({preventScroll:true})};
-/* 例。選んでいる調（なしならハ長調）に移して入れる */
+/* 例。選んでいる調と、その平行調（なしならハ長調とイ短調）に移して入れる */
 let said='';
 function samples(open=!$('exs').hidden){$('exs').hidden=!open;$('ex').setAttribute('aria-expanded',open);$('ex').textContent=open?'例を閉じる':'例を選ぶ';
-  if(open)$('exs').innerHTML=EX.map((x,n)=>`<button data-n="${n}">${x[0]}<small>${example(n,Math.max(0,K),S.P).L.map(z=>title(z.j,z.r)).join(' → ')}</small></button>`).join('')}
+  const k=rel(Math.max(0,K));
+  if(open)$('exs').innerHTML=[0,1].map(m=>`<h3>${KEY[m?12+pc12(k+9):k].split('（')[0]}の例</h3>`+EX.map((x,n)=>!!x[3]===!!m?`<button data-n="${n}">${x[0]}<small>${example(n,k,S.P).L.map(z=>title(z.j,z.r)).join(' → ')}</small></button>`:'').join('')).join('')}
 $('ex').onclick=()=>samples($('exs').hidden);
-$('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();keep();const x=example(+b.dataset.n,Math.max(0,K),S.P);Q=x.L;sel=0;mn=null;show(Q[0]);samples(false);said=x.say;save();list();$('run').focus({preventScroll:true})};
+$('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();keep();const n=+b.dataset.n,k=rel(Math.max(0,K)),x=example(n,k,S.P);
+  /* 行き先の調も、例の調に合わせる。1つ戻すと、調も戻る */
+  if(K>=0){past.at(-1).K=K;K=EX[n][3]?12+pc12(k+9):k;$('key').value=K}Q=x.L;sel=0;mn=null;show(Q[0]);samples(false);said=x.say;save();list();$('run').focus({preventScroll:true})};
 /* 通して鳴らす。1つの和音は4拍。次の和音の音は少し先に予約し、画面はその時刻に合わせて変える */
 function stop(){if(!run)return;clearTimeout(run.a);run.T.forEach(clearTimeout);run=null;sing=0;hush();list()}
 function start(){if(!Q.length)return;const a=audio();hush();const b=bus=a.createGain();b.connect(out);
@@ -445,7 +462,7 @@ function marks(){if(!ML.length)return;const B=$('roll').getBoundingClientRect(),
     b.forEach((x,n)=>{const X=x0+x.t*u+2,W=x.d*u-4,on=mn&&mn[0]===i&&mn[1]===n,now=run&&run.i===i&&run.m===n,y=x.m?Y(x.m):h-16;
       s+=`<g class="n" data-i="${i}" data-n="${n}"><rect x="${X}" y="24" width="${W}" height="${h-24}" fill="transparent"/><rect x="${X}" y="${y-6}" width="${W}" height="12" rx="3" fill="${now?'#8cf2d0':x.m&&x.c?'#fff3df':'#3a0813'}" stroke="${on?'#8cf2d0':'#fff3df'}" stroke-width="${on?4:1.5}"${x.m?'':' stroke-dasharray="3 3"'}/><text x="${X+W/2}" y="${y-11}" font-size="12" fill="#fff3df" text-anchor="middle">${x.m?nameIn(i,x.m):'休'}</text></g>`})});
   $('roll').setAttribute('viewBox',`0 0 ${w} ${h}`);$('roll').innerHTML=s;
-  const x=mn&&ML[mn[0]][mn[1]];$('info').textContent=x?`${mn[0]+1}小節目の${mn[1]+1}つめ：${x.m?nameIn(mn[0],x.m)+(x.c?'（和音の音）':'（間をつなぐ音）'):'休み'}${x.own?'、手で直した音':''}`:`${KEY[homeKey(Q)].split('（')[0]}の音階で作りました。図の音を押すと直せます。塗りは和音の音、枠だけは間をつなぐ音です。`;
+  const x=mn&&ML[mn[0]][mn[1]];$('info').textContent=x?`${mn[0]+1}小節目の${mn[1]+1}つめ：${x.m?nameIn(mn[0],x.m)+(x.c?'（和音の音）':'（間をつなぐ音）'):'休み'}${x.own?'、手で直した音':''}`:`${KEY[homeKey(Q)].split('（')[0]}の音階で作りました${homeKey(Q)>11?'（ドミナントでは、7番目の音を半音上げます）':''}。図の音を押すと直せます。塗りは和音の音、枠だけは間をつなぐ音です。`;
   ['nUp','nDown'].forEach(i=>$(i).disabled=!x||!x.m);$('nRest').disabled=!x;$('nRest').textContent=x&&!x.m?'鳴らす':'休む';$('nAuto').disabled=!x?.own}
 const nameIn=(i,m)=>{const x=Q[i],d=pc12(m-x.r),v=KINDS[x.j].i.find(z=>z%12===d);return v==null?NN[m%12]:spell(x.j,x.r,v)};
 const blip=m=>{if(run||!m)return;try{const a=audio();hush();const b=bus=a.createGain();b.connect(out);note(m,a.currentTime+.03,a.currentTime+.7,.34,b)}catch(e){}};
@@ -462,7 +479,7 @@ option('rhy',i=>{mr=i;mn=null;if(i<0)sing=0});option('acc',i=>ma=i);
 $('midi').onclick=()=>{const b=midi(score(Q,mr,ma),+$('bpm').value),a=document.createElement('a'),u=URL.createObjectURL(new Blob([b],{type:'audio/midi'}));a.href=u;a.download='和音のかたち.mid';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);$('told').textContent=`${Q.length}小節のMIDIファイルを書き出しました。`};
 
 /* ---- 操作 ---- */
-$('key').innerHTML='<option value="-1">なし</option>'+KEY.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('key').innerHTML='<option value="-1">なし</option>'+['長調','短調'].map((g,m)=>`<optgroup label="${g}">${KEY.slice(m*12,m*12+12).map((n,i)=>`<option value="${m*12+i}">${n}</option>`).join('')}</optgroup>`).join('');
 $('key').onchange=()=>{K=+$('key').value;aim();samples();save();panel();ask()};
 $('goal').onclick=e=>{const b=e.target.closest('button');if(b)travel(A.to[b.dataset.i])};
 $('roots').innerHTML=NN.map((n,i)=>`<button data-r="${i}">${n}</button>`).join('');

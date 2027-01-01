@@ -37,7 +37,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 #nbt{min-height:3.4em;color:var(--soft)}#nbb[hidden],#nbt[hidden]{display:none}
 .nb .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#nbg{display:contents}#nbg button{border-color:var(--ivory)}#nbg button small{margin-left:8px;font-size:13px;color:var(--soft)}
 .nb select{font:inherit;color:var(--ivory);background:var(--deep);border:1px solid var(--copper);border-radius:6px;min-height:44px;padding:6px 12px;margin-left:10px;max-width:100%}
-.nb a{color:var(--mint)}.fine{font-size:14px;color:var(--soft)}
+.nb a,.hero .tz{color:var(--mint)}.tz{white-space:nowrap}.fine{font-size:14px;color:var(--soft)}
 .view{display:flex;flex-wrap:wrap;gap:8px}.view button{flex:1 1 140px;border-radius:8px;font-size:17px}.vt{margin:10px 0 4px;min-height:3.4em}
 .hero[data-view="0"] .the,.hero[data-view="1"] .son{display:none}.side{display:grid;gap:14px}.nb.side{gap:10px;margin-top:0}
 .two{align-items:center;font-size:14px}.two button{font-size:16px}
@@ -74,7 +74,8 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
 </style>
 <section class="band hero" data-view="0"><div class="in">
   <div><h1>音の螺旋と心地よさ</h1>
-  <p style="margin-top:8px">横から見れば周波数の坂道、真上から見れば12音の円です。この2つは、音そのもの（数学・物理）と、音楽の理論という、別々の見方にあたります。同じ和音を、切り替えて見比べてください。</p></div>
+  <p style="margin-top:8px">横から見れば周波数の坂道、真上から見れば12音の円です。この2つは、音そのもの（数学・物理）と、音楽の理論という、別々の見方にあたります。同じ和音を、切り替えて見比べてください。</p>
+  <p class="fine" style="margin-top:6px">和音の流れを作りたいときは、もう1つのページ <a class="tz" href="tonnetz.html">和音のかたち</a> へ。</p></div>
   <div class="stage">
     <div>
       <div class="view" role="group" aria-label="見方"><button data-v="0" aria-pressed="true">音として見る</button><button data-v="1" aria-pressed="false">理論として見る</button></div>
@@ -197,6 +198,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit}
   <div class="part"><h2>理論</h2><p>ここでは、音名の並びと、音楽の約束事で決まることを扱います。図形や網の形は数学ですが、周波数は使いません。曲の下書きだけは、音の高さを変えると響きも変わるので、ざらつきの数字を添えています。</p></div>
   <h2>三角形の網で見ると、近い和音が隣り合う</h2>
   <p>同じ12の音を、横に五度、右上に長三度、右下に短三度の間隔で並べた「トネッツ」です。上向きの三角形は C のような長三和音、下向きは Am のような短三和音。辺を共有する隣の三角形へは、2つの音を残し、1つの音だけを動かして移れます。三角形を押すと鳴ります。</p>
+  <p>7の和音や九の和音も網の上の形として選び、並べて曲にするには、<a class="tz" href="tonnetz.html">和音のかたち</a>のページを使ってください。</p>
   <div><label for="tnk" class="key">調の働きを重ねる<select id="tnk"></select></label></div>
   <svg id="tn" role="img" aria-label="トネッツ"></svg>
   <p id="tnt"></p>
@@ -1055,6 +1057,8 @@ const save=()=>old.push(JSON.stringify(S.mu));
 /* 保存のしかた。手元の版はブラウザのダウンロード、claude.ai では downloads の仕組みを使う（使えないときは null のまま） */
 let keep=null;const SONG='音の螺旋の曲';
 const told=t=>{$('mud').hidden=!t;$('mud').textContent=t};
+/* claude.ai の版には tonnetz.html がないので、公開ページへ送る */
+if(window.claude?.use)document.querySelectorAll('.tz').forEach(a=>{a.href='https://kamemamo.github.io/sound-helix/tonnetz.html';a.target='_blank';a.rel='noopener'});
 if(window.claude?.use)window.claude.use('downloads').then(d=>{if(d)keep=async b=>{await d.save({filename:SONG+'.zip',data:zip(SONG+'.mid',b)});return'zip'};else told('この表示では、MIDIの保存は使えません。');piece()}).catch(()=>{});
 else keep=async b=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([b],{type:'audio/midi'}));a.href=u;a.download=SONG+'.mid';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);return'mid'};
 const sec=()=>S.mu.p[cur],newPart=(c,a=2,w=true,r=2)=>({c:c.map(q=>({v:[...q.v],at:q.at})),a,w,r,e:RHY.map(()=>({}))});

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 /* tonnetz.html の計算部分だけを取り出して試す */
 const html = readFileSync(new URL('../tonnetz.html', import.meta.url), 'utf8');
 const code = html.slice(html.indexOf('const NN='), html.indexOf('/* ---- 画面 ---- */'));
-const M = new Function(code + ';return{EX,example,homeKey,palette,phrase,backing,score,midi,RHY,ACC,pcsOf,triAt,ahead,role,NN,KINDS,pc12,pcAt,keyOf,near,flat,far,mid,lookup,faces,edges,placeAt,settle,turned,moves,spell,title,stack,lead,voices}')();
+const M = new Function(code + ';return{KEY,rel,EX,example,homeKey,palette,phrase,backing,score,midi,RHY,ACC,pcsOf,triAt,ahead,role,NN,KINDS,pc12,pcAt,keyOf,near,flat,far,mid,lookup,faces,edges,placeAt,settle,turned,moves,spell,title,stack,lead,voices}')();
 const { KINDS, pc12, pcAt, keyOf } = M;
 const J = s => KINDS.findIndex(k => k.s === s);
 const pcs = P => P.map(p => pcAt(...p));
@@ -158,7 +158,6 @@ const LIST = [['maj7', 0], ['m7', 9], ['9', 2], ['7', 7], ['maj9', 5], ['dim7', 
 
 test('旋律は、要の音が和音の音で、残りは音階か和音の音', () => {
   assert.equal(M.homeKey(LIST), 0);
-  assert.equal(M.homeKey([{ j: J('m7'), r: 9 }, { j: J('m7'), r: 2 }]), 0);
   M.RHY.forEach(([, P], r) => {
     const B = M.phrase(LIST, r);
     assert.equal(B.length, LIST.length);
@@ -241,4 +240,66 @@ test('例は、見どころの文のとおりに動く', () => {
   x = at('減七でつなぐ'); for (const i of [1, 3]) { assert.equal(x.L[i + 1].r, x.L[i].r + 1); assert.equal(same(x.pc[i], x.pc[i + 1]), 0); }
   x = at('線から三角へ'); for (const i of [0, 2, 4, 6]) { assert.equal(x.step[i], '0,0'); assert.equal(M.faces(x.L[i].P).length, 0); assert.equal(M.faces(x.L[i + 1].P).length, 1); assert.equal(same(x.pc[i], x.pc[i + 1]), 2); }
   x = at('長三度で巡る'); for (const i of [0, 2]) assert.deepEqual([0, 1].map(k => x.L[i + 2].P[0][k] - x.L[i].P[0][k]), [0, -1]);
+});
+
+/* 短調の調番号は 12＋主音。イ短調は 21 */
+test('短調の行き先は、調の音と導音だけでできる', () => {
+  const go = (s, r, key = 21) => M.ahead(J(s), r, key).to.map(x => M.title(x.j, x.r) + (x.go ? '!' : '')).join(' ');
+  assert.equal(M.KEY.length, 24); assert.match(M.KEY[21], /イ短調/); assert.equal(M.rel(21), 0); assert.equal(M.rel(5), 5);
+  assert.equal(go('min', 9), 'Dm E C');
+  assert.equal(go('m7', 9), 'Dm7 E7 Cmaj7');
+  assert.equal(go('7', 4), 'Am7! Fmaj7');
+  assert.equal(go('maj', 4), 'Am! F');
+  assert.equal(go('9', 4), 'Am9! Fmaj9');
+  assert.equal(go('m7', 4), 'E7 Dm7 G7');
+  assert.equal(go('m9', 2), 'E7 Fmaj9 Am9');
+  assert.equal(go('maj7', 0), 'Fmaj7 Dm7');
+  assert.equal(go('maj7', 5), 'E7');
+  assert.equal(go('7', 7), 'Cmaj7 Dm7');
+  assert.equal(go('m7b5', 11), 'E7');
+  assert.equal(go('dim7', 8), 'Am7');
+  assert.equal(go('aug', 0), 'F');
+  assert.equal(go('sus4', 4), 'E');
+  assert.equal(go('7', 9), 'Dm7!');
+  assert.equal(go('7', 11), 'E7!');
+  assert.deepEqual(M.ahead(J('m7b5'), 11, 21).o, ['下', 1]);
+  assert.deepEqual(M.ahead(J('min'), 4, 21).o, ['属', 2]);
+  /* どの短調でも、イ短調を平行に移した結果になる */
+  KINDS.forEach((k, j) => { for (let t = 0; t < 12; t++) for (let r = 0; r < 12; r++) {
+    const A = M.ahead(j, r, 12 + t), B = M.ahead(j, pc12(r - t + 9), 21);
+    assert.deepEqual(A.to.map(x => [x.j, pc12(x.r - t), x.w, x.go]), B.to.map(x => [x.j, pc12(x.r - 9), x.w, x.go]), `${k.s} ${r} ${t}`);
+    if (k.i.length > 2) assert.ok(A.to.length, k.s);
+    assert.equal(new Set(A.to.map(x => x.j + ',' + x.r)).size, A.to.length);
+    for (const x of A.to) { const q = KINDS[x.j].i.includes(3) ? 1 : 0, f = M.role(x.r, q, 12 + t);
+      if (A.o && f) for (const i of KINDS[x.j].i) assert.ok([0, 2, 3, 5, 7, 8, 10, ...(f.join() === '属' ? [11] : [])].includes(pc12(x.r + i - t)), `${k.s} ${r} ${t}`); }
+  } });
+});
+
+test('旋律の調は、長調と短調を聞き分け、導音を使う', () => {
+  const L = t => t.split(',').map(w => { const [s, r] = w.split(' '); return { j: J(s), r: +r }; });
+  assert.equal(M.homeKey(L('m7 9,m7 2')), 21);
+  assert.equal(M.homeKey(L('m7 2,7 4,m7 9')), 21);
+  assert.equal(M.homeKey(L('m7 2,7 7,maj7 0')), 0);
+  assert.equal(M.homeKey(L('maj 1,maj 6,min 10')), 1);
+  /* 例は、長調・短調の分け方と、旋律の調が一致する（sus2で始まる例と、調を移っていく例は除く） */
+  M.EX.forEach((x, n) => { for (let k = 0; k < 12; k++) { if (['線から三角へ', '長三度で巡る'].includes(x[0])) continue; assert.equal(M.homeKey(M.example(n, k, [[0, 0]]).L), x[3] ? 12 + pc12(k + 9) : k, x[0]); } });
+  /* E7 の上では G を使わず、主音の A は残す。Am7 の上では G♯ を使わない */
+  assert.deepEqual(M.palette(M.pcsOf({ j: J('7'), r: 4 }), 21), [0, 2, 4, 5, 8, 9, 11]);
+  assert.deepEqual(M.palette(M.pcsOf({ j: J('m7'), r: 9 }), 21), [0, 2, 4, 5, 7, 9, 11]);
+  let six = 0;
+  M.EX.forEach((x, n) => { if (!x[3]) return; for (let k = 0; k < 12; k++) { const e = M.example(n, k, [[0, 0]]).L, t = pc12(k + 9);
+    M.RHY.forEach(([, P], r) => M.phrase(e, r).forEach((b, i) => { const pc = M.pcsOf(e[i]), pal = M.palette(pc, 12 + t);
+      b.forEach((y, j) => { assert.ok(y.m >= 65 && y.m <= 88); if (pal.includes(y.m % 12)) return;
+        /* 音階の外に出るのは、5番目の音と導音の間の、半音上げた6番目の音だけ */
+        six++; assert.equal(pc12(y.m - t), 9); assert.ok(!y.c && pc.includes(pc12(t + 11)));
+        const next = b[j + 1]?.m ?? M.phrase(e, r)[(i + 1) % e.length][0].m; assert.deepEqual([b[j - 1].m, next].map(m => pc12(m - t)).sort((a, c) => a - c), [7, 11]); }); })); } });
+  assert.ok(six > 0);
+});
+
+test('短調の例は、見どころの文のとおりに動く', () => {
+  const ex = name => M.example(M.EX.findIndex(x => x[0] === name), 0, [[0, 0]]);
+  let x = ex('階段を下りる'); assert.deepEqual(x.L.slice(1).map((c, i) => pc12(x.L[i].r - c.r)), [2, 2, 1]);
+  let A = M.ahead(x.L[3].j, x.L[3].r, 21); assert.ok(A.to[0].go && A.to[0].r === x.L[0].r && A.to[0].j === x.L[0].j);
+  x = ex('解決をかわす'); assert.equal(KINDS[x.L[2].j].s + x.L[2].r, KINDS[x.L[6].j].s + x.L[6].r);
+  A = M.ahead(x.L[2].j, x.L[2].r, 21); assert.ok(A.to[0].go && A.to[0].r === x.L[7].r); assert.ok(!A.to[1].go && A.to[1].r === x.L[3].r);
 });
